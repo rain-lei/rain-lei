@@ -8,9 +8,33 @@ const menuToggle=document.getElementById('menuToggle');
 const mobileNav=document.getElementById('mobileNav');
 const progress=document.getElementById('scrollProgress');
 const backToTop=document.getElementById('backToTop');
-const updateTheme=()=>{const dark=document.documentElement.dataset.theme==='dark';themeToggle?.setAttribute('aria-label',dark?'切换为浅色模式':'切换为深色模式');if(themeColor)themeColor.content=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();};
+const root = document.documentElement;
+const updateTheme = () => {
+  const dark = root.dataset.theme === 'dark';
+  if (themeToggle) {
+    themeToggle.title = dark ? '切换为浅色模式' : '切换为深色模式';
+    themeToggle.setAttribute('aria-label', themeToggle.title);
+  }
+  if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+};
 updateTheme();
-themeToggle?.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('rain-theme',theme);}catch{}updateTheme();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  if (!root.hasAttribute('data-follow-system')) return;
+  root.dataset.theme = event.matches ? 'dark' : 'light';
+  updateTheme();
+});
+themeToggle?.addEventListener('click', () => {
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  delete root.dataset.followSystem;
+  root.dataset.theme = theme;
+  try { localStorage.setItem('rain-theme', theme); } catch {}
+  updateTheme();
+  const icon = themeToggle.querySelector(theme === 'dark' ? '.theme-sun' : '.theme-moon');
+  if (icon) animateUi(icon, [
+    { transform: 'rotate(-32deg) scale(.75)' },
+    { transform: 'rotate(0) scale(1)' },
+  ], { duration: 240 });
+});
 let menuAnimation:Animation|undefined;
 let menuChange=0;
 const syncMobileMenu=(open:boolean,animate=false)=>{
@@ -105,6 +129,13 @@ if(repoTargets.length){
       .finally(()=>window.clearTimeout(timeout));
   }
 }
+
+// A missing or blocked cover falls back to the same full-width text layout.
+document.querySelectorAll<HTMLImageElement>('.post-preview .post-cover img').forEach(image => {
+  const removeCover = () => image.closest('.post-cover')?.remove();
+  image.addEventListener('error', removeCover, { once: true });
+  if (image.complete && !image.naturalWidth) removeCover();
+});
 
 document.querySelectorAll<HTMLImageElement>('.friend-link-avatar img').forEach(image=>{
   const show=()=>image.parentElement?.classList.add('has-image');
@@ -210,13 +241,29 @@ document.querySelectorAll<HTMLTableElement>('.article-body table').forEach(table
   const label=document.createElement('div');label.className='article-content-label';label.hidden=true;label.textContent='左右滑动查看 ↔';
   const wrap=document.createElement('div');wrap.className='markdown-table-wrap';
   table.before(frame);frame.append(label,wrap);wrap.append(table);
-  const syncOverflow=()=>{
-    const scrollable=wrap.scrollWidth>wrap.clientWidth+1;
-    label.hidden=!scrollable;
-    if(scrollable){wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','可横向滚动的表格');}
-    else{wrap.removeAttribute('tabindex');wrap.removeAttribute('role');wrap.removeAttribute('aria-label');}
+  let pending = 0;
+  const syncOverflow = () => {
+    pending = 0;
+    const scrollable = wrap.scrollWidth > wrap.clientWidth + 1;
+    if (label.hidden === !scrollable) return;
+    label.hidden = !scrollable;
+    if (scrollable) {
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', '可横向滚动的表格');
+    } else {
+      wrap.removeAttribute('tabindex');
+      wrap.removeAttribute('role');
+      wrap.removeAttribute('aria-label');
+    }
   };
-  const observer=new ResizeObserver(syncOverflow);observer.observe(wrap);observer.observe(table);syncOverflow();
+  // The overflow hint changes article height. Write outside the resize delivery loop.
+  const observer = new ResizeObserver(() => {
+    if (!pending) pending = requestAnimationFrame(syncOverflow);
+  });
+  observer.observe(wrap);
+  observer.observe(table);
+  syncOverflow();
 });
 
 document.querySelectorAll<HTMLElement>('.article-body pre').forEach(pre=>{

@@ -5,13 +5,16 @@ import Icon from '../../components/Icon.astro';
 ---
 <BaseLayout title="关于 · rain" description="rain，大连理工大学软件工程专业 2025 级学生。" active="about">
   <main id="main-content" class="page-main about-main">
-    <PageHeading title="关于" kicker="rain" description="大连理工大学 · 软件工程 · 2025 级" variant="snack" avatar />
+    <PageHeading variant="snack">
+      <Fragment slot="title">关于 <span class="hero-name">rain</span></Fragment>
+      大连理工大学<span class="about-major">软件工程 · 2025 级</span>
+    </PageHeading>
     <div class="about-layout">
       <section class="about-contact surface-panel" aria-labelledby="contactHeading">
         <h2 id="contactHeading">联系方式</h2>
         <div class="contact-methods">
           <a class="contact-method" href="mailto:rain__lei@outlook.com"><span class="contact-method-icon" aria-hidden="true"><Icon name="mail" /></span><span class="contact-method-copy"><small>邮箱</small><strong>rain__lei@outlook.com</strong></span><Icon name="external" /></a>
-          <a class="contact-method" href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer"><span class="contact-method-icon contact-monogram" aria-hidden="true">GH</span><span class="contact-method-copy"><small>GitHub</small><strong>rain-lei</strong></span><Icon name="external" /></a>
+          <a class="contact-method" href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer"><span class="contact-method-icon" aria-hidden="true"><Icon name="github" /></span><span class="contact-method-copy"><small>GitHub</small><strong>rain-lei</strong></span><Icon name="external" /></a>
         </div>
       </section>
       <aside class="about-links surface-panel" aria-labelledby="aboutLinksHeading"><h2 id="aboutLinksHeading">站内</h2><a href="/articles/?category=study">课程笔记<Icon /></a><a href="/projects/">项目与小游戏<Icon /></a><a href="/#contact">友情链接<Icon /></a></aside>

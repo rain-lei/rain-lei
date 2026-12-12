@@ -2,6 +2,7 @@
 title: 求实书院育人课程与学分认定指南
 excerpt: 求实书院育人课程需要修哪些学分，五门课程如何完成，以及申请认定前要保存哪些材料。
 category: study
+cover: snack
 date: 2026-08-23
 updated: 2026-10-19
 status: published

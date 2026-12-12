@@ -3,6 +3,7 @@ id: college-english-study-guide-2025
 title: 大学英语学习指南：课程、实践成绩、以考代修与分级考试
 excerpt: 根据 2025 年 9 月宣讲整理，说明大学英语怎么选课、实践成绩怎么计分，以及以考代修和分级考试的要求。
 category: study
+cover: reading
 date: 2026-08-25
 updated: 2026-10-17
 status: published

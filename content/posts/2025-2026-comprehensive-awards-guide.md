@@ -2,6 +2,7 @@
 title: 2025—2026 学年综合奖励评审规则整理
 excerpt: 求实书院 2025 级本科生的评奖资料：参评条件、成绩计算、五类素质能力荣誉、奖学金要求和申报材料。
 category: study
+cover: snack
 date: 2026-08-23
 updated: 2026-10-17
 status: published

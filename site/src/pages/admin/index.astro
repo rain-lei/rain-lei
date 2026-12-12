@@ -3,10 +3,12 @@ import { getCollection } from 'astro:content';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostTemplate from '../../components/PostTemplate.astro';
+import { sortPosts } from '../../lib/posts';
 
 const workspaceRoot=resolve(process.cwd(),'..');
 const posts=await getCollection('posts');
-const published=posts.filter(post=>post.data.status==='published').length;
+const published=sortPosts(posts);
 const drafts=posts.filter(post=>post.data.status==='draft').length;
 const template=await readFile(resolve(workspaceRoot,'content/templates/post.md'),'utf8');
 const friendLinks=JSON.parse(await readFile(resolve(workspaceRoot,'friend-links.json'),'utf8')) as {links?:Array<{enabled?:boolean}>};
@@ -30,17 +32,19 @@ const uploads=await countFiles(resolve(workspaceRoot,'uploads')).catch(()=>0);
     </header>
 
     <section class="admin-stats" aria-label="内容概览">
-      <div><strong>{String(published).padStart(2,'0')}</strong><span>已发布文章</span></div>
+      <div><strong>{String(published.length).padStart(2,'0')}</strong><span>已发布文章</span></div>
       <div><strong>{String(uploads).padStart(2,'0')}</strong><span>上传素材</span></div>
       <div><strong>{String(enabledLinks).padStart(2,'0')}</strong><span>启用友链</span></div>
       <div><strong>{String(drafts).padStart(2,'0')}</strong><span>草稿</span></div>
     </section>
 
+    <PostTemplate posts={published} template={template} />
+
     <section class="admin-actions">
       <div class="admin-section-head"><h2>文章与素材</h2></div>
       <div class="admin-action-grid">
         <article class="admin-action-card">
-          <strong>新建文章</strong><p>复制下方模板，填写文章信息和正文。</p>
+          <strong>新建文章</strong><p>复制上方模板，填写文章信息和正文。</p>
           <div><a href="https://github.com/rain-lei/rain-lei/new/main/content/posts" target="_blank" rel="noopener noreferrer">开始写作 ↗</a><a href="https://github.com/rain-lei/rain-lei/tree/main/content/posts" target="_blank" rel="noopener noreferrer">文章目录</a></div>
         </article>
         <article class="admin-action-card">
@@ -68,12 +72,5 @@ const uploads=await countFiles(resolve(workspaceRoot,'uploads')).catch(()=>0);
       </ol>
     </section>
 
-    <section class="admin-template">
-      <div><p class="v2-kicker">Markdown</p><h2>文章模板</h2><p>复制模板，填写文章信息和正文后，保存到文章目录。</p><div class="admin-template-links"><a href="https://github.com/rain-lei/rain-lei/blob/main/content/templates/post.md" target="_blank" rel="noopener noreferrer">在 GitHub 查看 ↗</a><a href="https://github.com/rain-lei/rain-lei/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">提交规范 ↗</a></div></div>
-      <div class="admin-template-code"><div><span>Markdown</span><button id="copyPostTemplate" type="button">复制模板</button></div><pre><code id="postTemplateCode">{template.trim()}</code></pre></div>
-    </section>
   </main>
-  <script>
-    document.getElementById('copyPostTemplate')?.addEventListener('click',async event=>{const button=event.currentTarget as HTMLButtonElement;const code=document.getElementById('postTemplateCode')?.textContent||'';try{await navigator.clipboard.writeText(code);button.textContent='已复制 ✓';window.setTimeout(()=>button.textContent='复制模板',1500);}catch{button.textContent='复制失败';}});
-  </script>
 </BaseLayout>

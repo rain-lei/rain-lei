@@ -3,21 +3,22 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import Icon from '../../components/Icon.astro';
-import ArticleArtwork from '../../components/ArticleArtwork.astro';
-import { categoryLabels, estimateRead, formatDate, postIllustration, postSlug, sortPosts } from '../../lib/posts';
+import PostPreview from '../../components/PostPreview.astro';
+import { categoryLabels, postSlug, sortPosts } from '../../lib/posts';
 const posts=sortPosts(await getCollection('posts'));
 const tags=Array.from(new Set(posts.flatMap(post=>post.data.tech))).sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
 <BaseLayout title="文章 · rain" description="rain 的文章、课程资料与项目记录。" active="articles">
   <main id="main-content" class="page-main">
-    <PageHeading title="文章" kicker={`共 ${posts.length} 篇`} description="课程资料、开发笔记和项目记录。" variant="reading" />
+    <PageHeading kicker={`共 ${posts.length} 篇`}>
+      <Fragment slot="title">文章</Fragment>
+      课程资料、开发笔记和项目记录。
+    </PageHeading>
     <div class="archive-layout">
       <section class="archive-browser" aria-label="文章列表">
         <div class="archive-toolbar"><label class="archive-search"><Icon name="search" /><input id="archiveSearch" type="search" aria-label="筛选文章" placeholder="搜索标题、摘要或标签" autocomplete="off" /><kbd>/</kbd></label></div>
         <div class="archive-result-line"><div class="archive-result-summary"><span id="archiveResultCount" aria-live="polite">{posts.length} 篇文章</span><button id="archiveClear" type="button" data-archive-reset hidden>清除筛选 ×</button></div><a href="/search/" data-full-search>全文搜索 →</a></div>
-        <div class="archive-list">{posts.map(post=><a class="archive-item" data-category={post.data.category} data-tags={post.data.tech.join('|')} data-illustration={postIllustration(post)} href={`/articles/${postSlug(post)}/`}>
-          <span class="archive-item-main"><span class="post-meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><b>{categoryLabels[post.data.category]}</b><small>{post.data.contentType==='game'?'在线试玩':estimateRead(post.body||'')}</small></span><strong><span class="post-title">{post.data.title}</span></strong><p>{post.data.excerpt}</p><span class="archive-item-footer"><span class="archive-item-tags">{post.data.tech.slice(0,3).map(tag=><em>{tag}</em>)}</span><ArticleArtwork illustration={postIllustration(post)} /></span></span><Icon class="archive-item-arrow" />
-        </a>)}</div>
+        <div class="archive-list">{posts.map(post => <PostPreview post={post} />)}</div>
         <div id="archiveEmpty" class="archive-empty" hidden>
           <h2>当前筛选没有结果</h2>
           <div class="archive-empty-actions">

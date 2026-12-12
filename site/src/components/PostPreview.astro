@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabels, estimateRead, formatDate, postSlug, titlePhrases } from '../lib/posts';
+import { resolveCover } from '../lib/covers';
+import ArticleArtwork from './ArticleArtwork.astro';
+import Icon from './Icon.astro';
+
+interface Props { post: CollectionEntry<'posts'>; recent?: boolean }
+const { post, recent = false } = Astro.props;
+const { category, title, excerpt, tech, date, updated, contentType, htmlDocument } = post.data;
+const cover = resolveCover(category, post.data.cover);
+const timestamp = recent && updated ? updated : date;
+const Heading = recent ? 'h3' : 'h2';
+const duration = contentType === 'game' ? '在线试玩' : !htmlDocument && estimateRead(post.body || '');
+---
+<a class:list={['post-preview', recent ? 'home-post' : 'archive-item']}
+   data-category={category} data-tags={tech.join('|')} data-reveal={recent || undefined}
+   href={`/articles/${postSlug(post)}/`}>
+  <div class="post-copy">
+    <div class="post-meta">
+      <span class="post-category">{categoryLabels[category]}</span>
+      <time datetime={timestamp.toISOString()}>{recent && updated && '更新 '}{formatDate(timestamp)}</time>
+      {!recent && duration && <small>{duration}</small>}
+    </div>
+    <Heading><span class="post-title">{titlePhrases(title).map(phrase => <span>{phrase}</span>)}</span></Heading>
+    <p>{excerpt}</p>
+    {!recent && tech.length > 0 && (
+      <div class="archive-item-tags">{tech.slice(0, 3).map(tag => <em>{tag}</em>)}</div>
+    )}
+  </div>
+  {cover ? <ArticleArtwork {...cover} /> : <Icon name="chevron" class="post-arrow" />}
+</a>

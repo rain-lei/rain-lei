@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import '../styles/decoration.css';
+import '../styles/sky.css';
+import '../styles/posts.css';
 import '../styles/motion.css';
 import ViewCounter from '../components/ViewCounter.astro';
 import Icon from '../components/Icon.astro';
@@ -30,6 +31,12 @@ const {
   image='https://github.com/rain-lei.png?size=512',
 } = Astro.props;
 const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
+const navigation = [
+  ['home', '/', '首页'],
+  ['articles', '/articles/', '文章'],
+  ['projects', '/projects/', '项目'],
+  ['about', '/about/', '关于'],
+];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -37,7 +44,7 @@ const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" id="themeColor" content="#faf8fc" />
+    <meta name="theme-color" id="themeColor" content="#faf6fa" />
     <meta name="color-scheme" content="light dark" />
     <meta name="generator" content={Astro.generator} />
     {noindex&&<meta name="robots" content="noindex, nofollow" />}
@@ -57,8 +64,20 @@ const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
     {type==='article'&&publishedTime&&<meta property="article:published_time" content={publishedTime.toISOString()} />}
     {type==='article'&&updatedTime&&<meta property="article:modified_time" content={updatedTime.toISOString()} />}
     {type==='article'&&tags.map(tag=><meta property="article:tag" content={tag} />)}
-    <script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('rain-theme')||'light';}catch{}</script>
-    <link rel="icon" href="https://github.com/rain-lei.png?size=64" type="image/png" />
+    <script is:inline>
+      // Apply the chosen sky before the browser can request either background.
+      (() => {
+        const root = document.documentElement;
+        let saved;
+        try { saved = localStorage.getItem('rain-theme'); } catch {}
+        if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+        else {
+          root.dataset.followSystem = '';
+          root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+      })();
+    </script>
+    <link rel="icon" href="/images/github-avatar.png" type="image/png" />
     <title>{title}</title>
   </head>
   <body class={bodyClass} data-motion="off">
@@ -67,18 +86,26 @@ const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
     <div class="v2-progress" id="scrollProgress" aria-hidden="true"></div>
     <button class="v2-backtop" id="backToTop" type="button" aria-label="返回页面顶部" inert><Icon name="up" /></button>
     <div class="v2-shell">
-      <header class="v2-header">
+      <header class="v2-header glass-bar">
         <a class="v2-brand" href="/" aria-label="rain 首页"><img src="/images/github-avatar.png" data-github-avatar width="48" height="48" alt="rain 的 GitHub 头像" /><strong>rain</strong></a>
         <slot name="reading-tools" />
-        <nav class="v2-nav" aria-label="主导航">{[['home','/','首页'],['articles','/articles/','文章'],['projects','/projects/','项目'],['about','/about/','关于']].map(([key,href,label])=><a class:list={[{ 'is-active':active===key }]} aria-current={active===key?'page':undefined} href={href}>{label}</a>)}</nav>
+        <nav class="v2-nav" aria-label="主导航">
+          {navigation.map(([key, href, label]) => (
+            <a class:list={[{'is-active':active === key}]} aria-current={active === key ? 'page' : undefined} href={href}>{label}</a>
+          ))}
+        </nav>
         <div class="v2-actions">
-          <a class="header-search" href="/search/" aria-label="搜索文章"><Icon name="search" /><span>搜索</span><kbd>/</kbd></a>
+          <a class="header-search" href="/search/" aria-label="搜索文章" aria-current={active === 'search' ? 'page' : undefined} aria-keyshortcuts="/"><Icon name="search" /><span>搜索</span><kbd>/</kbd></a>
           <button class="v2-icon motion-toggle" id="motionToggle" type="button" aria-label="开启动效" aria-pressed="false"><Icon name="pause" class="motion-pause" /><Icon name="play" class="motion-play" /></button>
           <button class="v2-icon" id="themeToggle" type="button" aria-label="切换为深色模式"><Icon name="sun" class="theme-sun" /><Icon name="moon" class="theme-moon" /></button>
           <button class="v2-icon v2-menu" id="menuToggle" type="button" aria-label="打开菜单" aria-controls="mobileNav" aria-expanded="false"><Icon name="menu" /></button>
         </div>
       </header>
-      <nav class="v2-mobile-nav" id="mobileNav" aria-label="手机导航" aria-hidden="true">{[['home','/','首页'],['articles','/articles/','文章'],['projects','/projects/','项目'],['about','/about/','关于'],['search','/search/','搜索']].map(([key,href,label])=><a class:list={[{ 'is-active':active===key }]} aria-current={active===key?'page':undefined} href={href}>{label}</a>)}</nav>
+      <nav class="v2-mobile-nav glass-bar" id="mobileNav" aria-label="手机导航">
+        {[...navigation, ['search', '/search/', '搜索']].map(([key, href, label]) => (
+          <a class:list={[{'is-active':active === key}]} aria-current={active === key ? 'page' : undefined} href={href}>{label}</a>
+        ))}
+      </nav>
       <slot />
       <footer class="v2-footer"><div>© {new Date().getFullYear()} rain</div><img class="footer-loopy" src="/images/loopy/outline.svg" width="25" height="28" alt="" /><nav><a href="mailto:rain__lei@outlook.com">邮箱</a><a href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="/admin/">管理</a></nav>{!noindex && <ViewCounter />}</footer>
     </div>

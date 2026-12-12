@@ -3,6 +3,7 @@ id: c-programming-review-outline-2025
 title: C 程序设计复习提纲（2025）
 excerpt: C 程序设计的知识点与样题，包含数组、字符串、函数、指针和结构体，以及代码阅读分析和编程参考实现。
 category: study
+cover: reading
 date: 2025-11-19
 updated: 2026-10-17
 status: published

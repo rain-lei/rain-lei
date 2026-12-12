@@ -6,12 +6,55 @@
   box-decoration-break:clone;
   transition:background-size .22s var(--ease),color .18s;
 }
-.home-post,.archive-item { transition:transform .24s var(--ease),box-shadow .24s,border-color .2s; }
-.post-arrow,.archive-item-arrow { transition:translate .24s var(--ease); }
-.post-arrow { transform:translateY(-50%); }
-.nav-indicator { transition-duration:.28s,.24s; }
-.home-post:focus-visible .post-title,.archive-item:focus-visible .post-title { background-size:100% 1px; color:var(--rose); }
-@media (hover:hover) and (pointer:fine) {
-  .home-post:hover .post-title,.archive-item:hover .post-title { background-size:100% 1px; color:var(--rose); }
+.post-preview { transition: transform .24s var(--ease); }
+.post-arrow { transition: translate .24s var(--ease); }
+.post-preview:focus-visible .post-title { background-size:100% 1px; color:var(--rose); }
+.sidebar-links a,.text-link,.article-toc a,.article-share button,.search-topics button,
+.archive-filters button,.archive-tag-filters button,.search-recent-grid a,.mini-post {
+  transition: background-color .2s, color .2s, box-shadow .2s;
 }
-[data-motion="on"] .home-post:active,[data-motion="on"] .archive-item:active { transform:translateY(0) scale(.997); transition-duration:.1s; }
+@keyframes tile-hop {
+  0%,100% { transform: none; }
+  40% { transform: translateY(-4px) rotate(-3deg); }
+  75% { transform: translateY(1px) rotate(1deg); }
+}
+.wordle-tiles span:nth-child(2) { --delay: 45ms; }
+.wordle-tiles span:nth-child(3) { --delay: 90ms; }
+.wordle-tiles span:nth-child(4) { --delay: 135ms; }
+.wordle-tiles span:nth-child(5) { --delay: 180ms; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-icon:hover:not(:disabled),.header-search:hover,.article-share button:hover,
+  .archive-filters button:hover,.archive-tag-filters button:hover,.search-topics button:hover {
+    background-color: var(--selected);
+    box-shadow: var(--lift);
+  }
+  .v2-nav a:hover,.v2-footer a:hover,.sidebar-links a:hover,.friend-link-card:hover strong,
+  .github-repo-row:hover strong,.contact-method:hover strong,.about-links a:hover,
+  .search-recent-grid a:hover strong,.mini-post:hover strong,.article-toc a:hover { color:var(--rose); }
+  .text-link:hover,.random-read a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+  .post-preview:hover .post-title { background-size:100% 1px; color:var(--rose); }
+  [data-motion="on"] .post-preview:hover .post-arrow { translate: 3px 0; }
+  [data-motion="on"] .v2-brand:hover img { transform: rotate(-6deg); }
+  [data-motion="on"] .github-repo-card:hover,
+  [data-motion="on"] .v2-button:hover { transform: translateY(-2px); }
+  [data-motion="on"] .wordle-link:hover .wordle-tiles span {
+    animation: tile-hop .6s var(--ease) var(--delay, 0ms) both;
+  }
+}
+[data-motion="on"] .v2-button:active, [data-motion="on"] .v2-icon:active {
+  transform: translateY(1px) scale(.97);
+  transition-duration: .1s;
+}
+[data-motion="on"] .post-preview:active { transform: scale(.997); transition-duration:.1s; }
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion="off"] .loopy-cursor { display: none; }
+[data-tab-hidden] *,[data-tab-hidden] *::before,[data-tab-hidden] *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .loopy-cursor { display: none; }
+}
+@media (hover: none), (pointer: coarse), print { .loopy-cursor { display: none; } }

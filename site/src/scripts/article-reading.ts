@@ -39,6 +39,15 @@ function initReadingDirectory() {
     }
   }
 
+  const selectSection = (index: number) => {
+    if (current === index) return;
+    mark(current, false);
+    current = index;
+    mark(current, true);
+    label.textContent = sections[current].link.textContent;
+    trigger.setAttribute('aria-label', `打开文章目录，当前章节：${label.textContent}`);
+  };
+
   const update = () => {
     frame = 0;
     const reflow = dirty;
@@ -53,13 +62,7 @@ function initReadingDirectory() {
     let next = 0;
     while (next + 1 < stops.length && stops[next + 1] <= line) next++;
     const changed = next !== current;
-    if (changed) {
-      mark(current, false);
-      current = next;
-      mark(current, true);
-      label.textContent = sections[current].link.textContent;
-      trigger.setAttribute('aria-label', `打开文章目录，当前章节：${label.textContent}`);
-    }
+    selectSection(next);
     if ((changed || reflow) && contents.open && list.clientHeight) {
       const active = sections[current].link;
       const top = active.offsetTop;
@@ -112,11 +115,16 @@ function initReadingDirectory() {
     document.documentElement.classList.remove('has-reading-dialog');
     trigger.setAttribute('aria-expanded', 'false');
     if (returnFocus && !trigger.hidden) trigger.focus({ preventScroll: true });
-    measure();
+    // Firefox may close the dialog one frame before following its native fragment link.
+    // Let the resulting hashchange or scroll measure the destination, not the old position.
+    dirty = true;
+    if (returnFocus) schedule();
   });
-  for (const { heading, mobileLink } of sections) {
+  for (const [index, { heading, mobileLink }] of sections.entries()) {
     mobileLink.addEventListener('click', event => {
-      if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      // Update the header before the dialog reveals it, even before the next scroll frame.
+      selectSection(index);
       close(false);
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
