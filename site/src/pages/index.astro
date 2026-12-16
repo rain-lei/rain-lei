@@ -17,7 +17,7 @@ import movementArt from '../lighthouse/assets/movement.webp';
 import deviceArt from '../lighthouse/assets/device.webp';
 
 const title = 'rain 的博客 · 云上灯塔';
-const description = '我是 rain，在大连理工大学读软件工程。这里收着我的课程笔记、开发记录和小项目。';
+const description = 'rain 的博客';
 const canonical = new URL('/', Astro.site || Astro.url);
 const shareImage = new URL(capeArt.src, canonical);
 const posts = sortPosts(await getCollection('posts')).map(post => ({
@@ -122,7 +122,6 @@ const postIndex = JSON.stringify(posts).replace(/</g, '\\u003c');
       <div class="frame hero-content">
         <div class="hello">
           <h1 id="welcome"><span>你好，我是</span> <em>rain<svg viewBox="0 0 268 45" preserveAspectRatio="none" aria-hidden="true"><path d="M3 34C64 9 177 3 246 13S178 27 138 31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></em></h1>
-          <p>在大连理工大学读软件工程。<br>这里收着我的课程笔记、开发记录和小项目。</p>
           <div class="actions"><a class="primary" href="#notes">翻开笔记<svg class="i"><use href="#arrow"/></svg></a>
             <button class="random" data-random><svg class="i"><use href="#shuffle"/></svg>随便读读</button></div>
         </div>
