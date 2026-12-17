@@ -1,0 +1,41 @@
+---
+import consoleArt from '../lighthouse/assets/console.webp';
+import '../lighthouse/pocket.css';
+interface Props { standalone?: boolean }
+const { standalone = false } = Astro.props;
+const Heading = standalone ? 'h2' : 'h3';
+---
+<div class="project-copy">
+  <slot />
+  <div class="current-project" aria-live="polite" aria-atomic="true">
+    <Heading id="projectName">OurEDA Winter Wordle</Heading>
+    <p id="projectIntro" hidden></p>
+    <div class="project-links"><a class="more" id="openProject" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer"><span>在线试玩</span><svg class="i"><use href="#ne"/></svg></a><a class="more" id="projectSource" href="https://github.com/rain-lei/oureda-25-web-winter/tree/website" target="_blank" rel="noopener noreferrer">源代码<svg class="i"><use href="#ne"/></svg></a></div>
+  </div>
+  <div class="paging">
+    <button class="circle prev" data-move="-1" aria-label="上一个项目"><svg class="i"><use href="#arrow"/></svg></button>
+    <div class="dots"><button aria-label="OurEDA Winter Wordle" aria-pressed="true"></button><button aria-label="MarketMirror" aria-pressed="false"></button><button aria-label="PPT 奖状生成器" aria-pressed="false"></button></div>
+    <button class="circle" data-move="1" aria-label="下一个项目"><svg class="i"><use href="#arrow"/></svg></button>
+  </div>
+</div>
+<div class="console-space">
+  <div class="model-host handheld-view" data-model="pocket">
+    <div class="model-window" role="group" aria-label="掌机立体模型，拖动旋转，方向键切换项目，红键打开项目" tabindex="0"></div>
+    <div class="model-hint"><span><svg class="i"><use href="#rotate"/></svg>拖动旋转</span><button class="open-parts" aria-label="拆解掌机"><svg class="i"><use href="#layers"/></svg>拆解</button><button class="enlarge" aria-label="放大查看掌机"><svg class="i"><use href="#expand"/></svg>放大</button></div>
+  </div>
+  <div class="handheld">
+    <img src={consoleArt.src} width={consoleArt.width} height={consoleArt.height} loading={standalone ? "eager" : "lazy"} alt="一台带有星星挂件的手绘掌机" decoding="async">
+    <a class="screen" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer" aria-label="打开 OurEDA Winter Wordle">
+      <div class="display game" aria-hidden="true"><div class="tile-row"><b>R</b><b>A</b><b>I</b><b>N</b><b>Y</b></div><div class="tile-row empty"><b></b><b></b><b></b><b></b><b></b></div></div>
+      <div class="display market" hidden aria-hidden="true">
+        <svg viewBox="0 0 220 105" fill="none"><defs><linearGradient id="curve" x2="0" y2="1"><stop stop-color="#90dbcb" stop-opacity=".32"/><stop offset="1" stop-color="#90dbcb" stop-opacity="0"/></linearGradient></defs><path d="M5 20h210M5 48h210M5 76h210M35 5v92M80 5v92M125 5v92M170 5v92" stroke="#ffffff26" stroke-dasharray="2 3"/><path d="M6 79 30 68 52 77 87 32 100 43 124 27 158 59 174 46 182 53 213 12V95H6Z" fill="url(#curve)"/><path d="M6 79 30 68 52 77 87 32 100 43 124 27 158 59 174 46 182 53 213 12" stroke="#98e6cd" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 33 49 52 72 46 104 70 125 62 158 77 186 67 213 74" stroke="#f8ba8b" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="display award" hidden aria-hidden="true"><div class="certificate"><svg class="i"><use href="#star"/></svg><strong>rain</strong><span></span></div></div>
+    </a>
+    <button class="pad left" data-move="-1" aria-label="掌机左键，切到上一项" title="上一个项目"></button>
+    <button class="pad right" data-move="1" aria-label="掌机右键，切到下一项" title="下一个项目"></button>
+    <button class="pad yellow" data-move="1" aria-label="黄色按键，切到下一项" title="下一个项目"></button>
+    <a class="pad red" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer" aria-label="红色按键，打开当前项目" title="打开当前项目"></a>
+  </div>
+</div>
+<script src="../lighthouse/pocket.js"></script>

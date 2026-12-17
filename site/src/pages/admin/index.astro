@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import '../../styles/admin.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeading from '../../components/PageHeading.astro';
 import PostTemplate from '../../components/PostTemplate.astro';
 import { sortPosts } from '../../lib/posts';
 
@@ -21,12 +23,11 @@ const countFiles=async(directory:string):Promise<number>=>{
 };
 const uploads=await countFiles(resolve(workspaceRoot,'uploads')).catch(()=>0);
 ---
-<BaseLayout title="博客管理 · rain" description="rain 博客的文章、图片和友链管理入口。" noindex>
+<BaseLayout title="博客管理 · rain" description="rain 博客的文章、图片和友链管理入口。" noindex bodyClass="admin-page">
   <main id="main-content" class="admin-main">
     <header class="admin-hero">
       <div class="admin-hero-copy">
-        <p class="v2-kicker">rain</p>
-        <h1>博客管理</h1>
+        <PageHeading variant="headphones">博客管理</PageHeading>
         <p>使用有仓库写入权限的 GitHub 账号编辑。提交到 main 后自动构建并部署。</p>
       </div>
     </header>

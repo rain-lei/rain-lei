@@ -1,11 +1,17 @@
 ---
+import '../lighthouse/theme.css';
 import '../styles/global.css';
 import '../styles/sky.css';
 import '../styles/posts.css';
+import '../styles/search.css';
+import '../styles/sections.css';
 import '../styles/motion.css';
 import ViewCounter from '../components/ViewCounter.astro';
 import Icon from '../components/Icon.astro';
+import Masthead from '../components/Masthead.astro';
+import Appearance from '../components/Appearance.astro';
 import Backdrop from '../components/Backdrop.astro';
+import doro from '../lighthouse/assets/doro.png';
 interface Props {
   title?:string;
   description?:string;
@@ -28,35 +34,30 @@ const {
   publishedTime,
   updatedTime,
   tags=[],
-  image='https://github.com/rain-lei.png?size=512',
+  image=new URL(doro.src, Astro.site || Astro.url).href,
 } = Astro.props;
 const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
-const navigation = [
-  ['home', '/', '首页'],
-  ['articles', '/articles/', '文章'],
-  ['projects', '/projects/', '项目'],
-  ['about', '/about/', '关于'],
-];
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-light="night" data-motion="on">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" id="themeColor" content="#faf6fa" />
+    <Appearance />
+    {(active === 'projects' || bodyClass === 'archive-page') && <link rel="license" href="/licenses/lighthouse/three-MIT.txt" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="generator" content={Astro.generator} />
     {noindex&&<meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content="rain" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={image} />
-    <meta property="og:image:alt" content="rain 的 GitHub 头像" />
+    <meta property="og:image:alt" content="rain 的 Doro 头像" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -64,51 +65,21 @@ const navigation = [
     {type==='article'&&publishedTime&&<meta property="article:published_time" content={publishedTime.toISOString()} />}
     {type==='article'&&updatedTime&&<meta property="article:modified_time" content={updatedTime.toISOString()} />}
     {type==='article'&&tags.map(tag=><meta property="article:tag" content={tag} />)}
-    <script is:inline>
-      // Apply the chosen sky before the browser can request either background.
-      (() => {
-        const root = document.documentElement;
-        let saved;
-        try { saved = localStorage.getItem('rain-theme'); } catch {}
-        if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
-        else {
-          root.dataset.followSystem = '';
-          root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-      })();
-    </script>
-    <link rel="icon" href="/images/github-avatar.png" type="image/png" />
     <title>{title}</title>
   </head>
-  <body class={bodyClass} data-motion="off">
+  <body class:list={['inside', bodyClass]} data-page={active}>
     <Backdrop />
-    <a class="v2-skip-link" href="#main-content">跳至正文</a>
-    <div class="v2-progress" id="scrollProgress" aria-hidden="true"></div>
-    <button class="v2-backtop" id="backToTop" type="button" aria-label="返回页面顶部" inert><Icon name="up" /></button>
-    <div class="v2-shell">
-      <header class="v2-header glass-bar">
-        <a class="v2-brand" href="/" aria-label="rain 首页"><img src="/images/github-avatar.png" data-github-avatar width="48" height="48" alt="rain 的 GitHub 头像" /><strong>rain</strong></a>
-        <slot name="reading-tools" />
-        <nav class="v2-nav" aria-label="主导航">
-          {navigation.map(([key, href, label]) => (
-            <a class:list={[{'is-active':active === key}]} aria-current={active === key ? 'page' : undefined} href={href}>{label}</a>
-          ))}
-        </nav>
-        <div class="v2-actions">
-          <a class="header-search" href="/search/" aria-label="搜索文章" aria-current={active === 'search' ? 'page' : undefined} aria-keyshortcuts="/"><Icon name="search" /><span>搜索</span><kbd>/</kbd></a>
-          <button class="v2-icon motion-toggle" id="motionToggle" type="button" aria-label="开启动效" aria-pressed="false"><Icon name="pause" class="motion-pause" /><Icon name="play" class="motion-play" /></button>
-          <button class="v2-icon" id="themeToggle" type="button" aria-label="切换为深色模式"><Icon name="sun" class="theme-sun" /><Icon name="moon" class="theme-moon" /></button>
-          <button class="v2-icon v2-menu" id="menuToggle" type="button" aria-label="打开菜单" aria-controls="mobileNav" aria-expanded="false"><Icon name="menu" /></button>
-        </div>
-      </header>
-      <nav class="v2-mobile-nav glass-bar" id="mobileNav" aria-label="手机导航">
-        {[...navigation, ['search', '/search/', '搜索']].map(([key, href, label]) => (
-          <a class:list={[{'is-active':active === key}]} aria-current={active === key ? 'page' : undefined} href={href}>{label}</a>
-        ))}
-      </nav>
+    <Masthead active={active}><slot name="reading-tools" /></Masthead>
+    <div class="reading-progress" id="scrollProgress" aria-hidden="true"></div>
+    <button class="backtop" id="backToTop" type="button" aria-label="返回页面顶部" inert><Icon name="up" /></button>
+    <div class="page-shell">
       <slot />
-      <footer class="v2-footer"><div>© {new Date().getFullYear()} rain</div><img class="footer-loopy" src="/images/loopy/outline.svg" width="25" height="28" alt="" /><nav><a href="mailto:rain__lei@outlook.com">邮箱</a><a href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="/admin/">管理</a></nav>{!noindex && <ViewCounter />}</footer>
     </div>
+    <footer class="page-foot">
+      <div class="footer-info"><span>© {new Date().getFullYear()} rain</span>{!noindex && <ViewCounter />}</div>
+      <a class="footer-star" href="/" aria-label="返回首页"><svg class="i" aria-hidden="true"><use href="#star" /></svg></a>
+      <nav aria-label="页脚"><a href="mailto:rain__lei@outlook.com">邮箱</a><a href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" /></a><a href="/admin/">管理</a></nav>
+    </footer>
     <script src="../scripts/site.ts"></script>
     <script src="../scripts/loopy.ts"></script>
     <script src="../scripts/views.ts"></script>

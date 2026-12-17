@@ -1,0 +1,24 @@
+---
+import '../lighthouse/models.css';
+---
+<dialog id="studio" aria-labelledby="studio-label">
+  <div class="studio-top"><h2 id="studio-label">云上灯塔</h2><button id="studio-wind" aria-label="上发条，播放八音盒" hidden>♫ 上发条</button><button id="detail-tip" disabled>点模型看细节</button><button class="tool" data-close aria-label="关闭模型查看器"><svg class="i"><use href="#close"/></svg></button></div>
+  <label class="assembly-slider" hidden>
+    <span>合拢</span><input id="assemblyRange" type="range" min="0" max="100" step="1" value="100" aria-label="拆解程度" aria-valuetext="全部拆开"><span>拆开</span>
+  </label>
+  <div id="studioBody">
+    <div id="partGuide" role="group" aria-label="单独查看部件" hidden>
+      <svg aria-hidden="true" class="leaders"></svg>
+      <div class="part-labels"></div>
+    </div>
+  </div>
+  <div class="view-controls">
+    <button data-do="spin" aria-pressed="false"><svg class="i"><use href="#rotate"/></svg><span>环绕</span></button>
+    <button data-do="wire" aria-pressed="false">线框</button>
+    <button data-do="split" aria-pressed="false">拆解</button>
+    <button data-do="home">复位</button>
+    <button data-do="out" aria-label="缩小模型"><svg class="i"><use href="#minus"/></svg></button>
+    <button data-do="in" aria-label="放大模型"><svg class="i"><use href="#plus"/></svg></button>
+  </div>
+</dialog>
+<script src="../lighthouse/models.js"></script>

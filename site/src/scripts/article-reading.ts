@@ -4,7 +4,7 @@ function initReadingDirectory() {
   const article = document.querySelector<HTMLElement>('.article-body');
   const contents = document.querySelector<HTMLDetailsElement>('#articleTocDetails');
   const list = document.querySelector<HTMLElement>('#articleTocLinks');
-  const header = document.querySelector<HTMLElement>('.v2-header');
+  const header = document.querySelector<HTMLElement>('.mast');
   const trigger = document.querySelector<HTMLButtonElement>('#articleReadingToggle');
   const label = document.querySelector<HTMLElement>('#readingSectionLabel');
   const dialog = document.querySelector<HTMLDialogElement>('#articleReadingDialog');
@@ -21,7 +21,7 @@ function initReadingDirectory() {
   });
   if (!sections.length) return;
   const mobile = matchMedia('(max-width: 760px)');
-  const siteMenu = document.getElementById('mobileNav');
+  const siteMenu = header;
   contents.open = !mobile.matches;
   let current = -1;
   let stops: number[] = [];
@@ -76,7 +76,7 @@ function initReadingDirectory() {
         else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
       }
     }
-    const reading = mobile.matches && line >= stops[0] && line < end && !siteMenu?.classList.contains('is-open');
+    const reading = mobile.matches && line >= stops[0] && line < end && !siteMenu?.classList.contains('expanded');
     header.classList.toggle('is-reading', reading);
     trigger.hidden = !reading;
   };

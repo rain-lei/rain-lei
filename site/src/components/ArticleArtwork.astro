@@ -1,9 +1,9 @@
 ---
 import type { CoverPreset } from '../lib/covers';
-
+import { faces } from '../lib/faces';
 interface Props { src: string; preset?: CoverPreset }
 const { src, preset } = Astro.props;
 ---
 <span class="post-cover" data-preset={preset} aria-hidden="true">
-  <img src={src} alt="" width={preset ? 600 : 240} height={preset ? 600 : 180} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+  <img src={preset ? faces[preset].src : src} alt="" width={preset ? faces[preset].width : 240} height={preset ? faces[preset].height : 180} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 </span>

@@ -23,7 +23,7 @@ const duration = contentType === 'game' ? '在线试玩' : !htmlDocument && esti
       {!recent && duration && <small>{duration}</small>}
     </div>
     <Heading><span class="post-title">{titlePhrases(title).map(phrase => <span>{phrase}</span>)}</span></Heading>
-    <p>{excerpt}</p>
+    {contentType !== 'game' && <p>{excerpt}</p>}
     {!recent && tech.length > 0 && (
       <div class="archive-item-tags">{tech.slice(0, 3).map(tag => <em>{tag}</em>)}</div>
     )}

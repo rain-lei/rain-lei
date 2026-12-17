@@ -2,22 +2,36 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeading from '../../components/PageHeading.astro';
+import Journal from '../../components/Journal.astro';
+import ModelStudio from '../../components/ModelStudio.astro';
+import RandomRead from '../../components/RandomRead.astro';
 import Icon from '../../components/Icon.astro';
 import PostPreview from '../../components/PostPreview.astro';
 import { categoryLabels, postSlug, sortPosts } from '../../lib/posts';
 const posts=sortPosts(await getCollection('posts'));
+const postIndex = JSON.stringify(posts.map(post => ({
+  title: post.data.title,
+  date: post.data.date.toISOString().slice(0, 10),
+  excerpt: post.data.contentType === 'game' ? '' : post.data.excerpt,
+  url: '/articles/' + postSlug(post) + '/',
+}))).replace(/</g, '\\u003c');
 const tags=Array.from(new Set(posts.flatMap(post=>post.data.tech))).sort((a,b)=>a.localeCompare(b,'zh-CN'));
 ---
-<BaseLayout title="文章 · rain" description="rain 的文章、课程资料与项目记录。" active="articles">
+<BaseLayout title="文章 · rain" description="rain 的文章、课程资料与项目记录。" active="articles" bodyClass="archive-page">
   <main id="main-content" class="page-main">
-    <PageHeading kicker={`共 ${posts.length} 篇`}>
-      <Fragment slot="title">文章</Fragment>
-      课程资料、开发笔记和项目记录。
-    </PageHeading>
+    <header class="archive-hero" id="notes">
+      <div class="archive-intro">
+        <PageHeading>文章</PageHeading>
+        <div class="archive-toolbar">
+          <label class="archive-search"><Icon name="search" /><input id="archiveSearch" type="search" aria-label="筛选文章" placeholder="搜索标题、摘要或标签" autocomplete="off" /><kbd>/</kbd></label>
+          <a href="/search/" data-full-search class="text-link">全文搜索<Icon /></a>
+        </div>
+      </div>
+      <Journal standalone />
+    </header>
     <div class="archive-layout">
       <section class="archive-browser" aria-label="文章列表">
-        <div class="archive-toolbar"><label class="archive-search"><Icon name="search" /><input id="archiveSearch" type="search" aria-label="筛选文章" placeholder="搜索标题、摘要或标签" autocomplete="off" /><kbd>/</kbd></label></div>
-        <div class="archive-result-line"><div class="archive-result-summary"><span id="archiveResultCount" aria-live="polite">{posts.length} 篇文章</span><button id="archiveClear" type="button" data-archive-reset hidden>清除筛选 ×</button></div><a href="/search/" data-full-search>全文搜索 →</a></div>
+        <div class="archive-result-line"><div class="archive-result-summary"><span id="archiveResultCount" aria-live="polite">{posts.length} 篇文章</span><button id="archiveClear" type="button" data-archive-reset hidden>清除筛选 ×</button></div><button class="draw-link" type="button" data-random><svg class="i" aria-hidden="true"><use href="#shuffle"/></svg>随便读读</button></div>
         <div class="archive-list">{posts.map(post => <PostPreview post={post} />)}</div>
         <div id="archiveEmpty" class="archive-empty" hidden>
           <h2>当前筛选没有结果</h2>
@@ -30,8 +44,10 @@ const tags=Array.from(new Set(posts.flatMap(post=>post.data.tech))).sort((a,b)=>
       <aside class="archive-sidebar">
         <section class="filter-card"><h2>分类</h2><div class="archive-filters" aria-label="按文章分类筛选"><button class="is-active" type="button" data-filter="all" aria-pressed="true">全部<span>{posts.length}</span></button>{Object.entries(categoryLabels).map(([key,label])=><button type="button" data-filter={key} aria-pressed="false">{label}<span>{posts.filter(p=>p.data.category===key).length}</span></button>)}</div></section>
         <details class="filter-card tag-details" open><summary>标签<span id="archiveSelectedTag" hidden></span></summary><div class="archive-tag-filters" aria-label="按文章标签筛选"><button class="is-active" type="button" data-tag-filter="all" aria-pressed="true">全部</button>{tags.map(tag=><button type="button" data-tag-filter={tag} aria-pressed="false">{tag}</button>)}</div></details>
-        {posts[0]&&<div class="random-read"><span>随机阅读</span><a data-random-read href={`/articles/${postSlug(posts[0])}/`}><strong>{posts[0].data.title}</strong><Icon name="external" /></a><button type="button" data-random-draw hidden>换一篇 ↻</button><div hidden data-random-sources>{posts.map(post=><a data-random-source href={`/articles/${postSlug(post)}/`}>{post.data.title}</a>)}</div></div>}
       </aside>
     </div>
   </main>
+  <RandomRead />
+  <ModelStudio />
+  <script is:inline type="application/json" id="post-index" set:html={postIndex}></script>
 </BaseLayout>

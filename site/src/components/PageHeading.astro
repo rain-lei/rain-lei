@@ -1,16 +1,10 @@
 ---
 import Loopy from './Loopy.astro';
-interface Props {
-  kicker?: string;
-  variant?: 'reading' | 'programmer' | 'snack';
-}
-const { kicker, variant='reading' } = Astro.props;
+import type { CoverPreset } from '../lib/covers';
+interface Props { variant?: CoverPreset }
+const { variant = 'reading' } = Astro.props;
 ---
-<header class="page-heading page-heading--section">
-  <div class="page-heading-copy">
-    {kicker && <p class="v2-kicker">{kicker}</p>}
-    <h1><slot name="title" /></h1>
-    <p class="page-description"><slot /></p>
-  </div>
-  <div class="page-heading-art"><Loopy variant={variant} small /></div>
-</header>
+<div class="page-heading">
+  <h1><slot /></h1>
+  <Loopy variant={variant} />
+</div>

@@ -1,20 +1,17 @@
 ---
-interface Props { variant?: 'reading' | 'snack' | 'programmer'; interactive?: boolean; small?: boolean }
-const { variant='reading', interactive=false, small=false } = Astro.props;
-const description={reading:'戴眼镜读书的 Loopy',snack:'拿着汉堡的 Loopy',programmer:'戴耳机的 Loopy'};
+import { coverPresets, type CoverPreset } from '../lib/covers';
+import { faces } from '../lib/faces';
+interface Props { variant?: CoverPreset }
+const { variant = 'reading' } = Astro.props;
+const order: CoverPreset[] = ['reading', 'headphones', 'snack'];
+const start = order.indexOf(variant);
+const loopyLooks = [...order.slice(start), ...order.slice(0, start)]
+  .map(key => ({ ...faces[key], name: coverPresets[key].name }));
 ---
-<div class:list={['loopy-scene', { 'is-small':small }]}>
-  <span class="loopy-shadow" aria-hidden="true"></span>
-  <span class="loopy-star" aria-hidden="true">✦</span>
-  {interactive && (
-    <div class="orbit" aria-hidden="true">
-      <span class="bubble bubble-near"></span>
-      <span class="bubble bubble-far"></span>
-      <span class="bubble bubble-tiny"></span>
-    </div>
-  )}
-  {interactive ? <button class="loopy-stage" type="button" aria-label="和 Loopy 打个招呼">
-    <span class="loopy-arrival"><span class="loopy-bob"><span class="loopy-greeting"><img src={`/images/loopy/${variant}.png`} width="600" height="600" alt={description[variant]} fetchpriority="high" /></span></span></span>
-    <span class="hello-spark" aria-hidden="true">✦</span><span class="hello-spark" aria-hidden="true">✧</span>
-  </button> : <img class="loopy-still" src={`/images/loopy/${variant}.png`} width="600" height="600" alt={description[variant]} />}
-</div>
+<button type="button" class="signature-loopy" title="切换 Loopy 造型" disabled>
+  {loopyLooks.map((look, index) => (
+    <img src={look.src} alt={`${look.name}的 Loopy`} width={look.width} height={look.height} hidden={index !== 0} fetchpriority={index ? 'low' : 'auto'} />
+  ))}
+  <span class="loopy-action">，切换造型</span>
+  <svg class="i" aria-hidden="true"><use href="#star"/></svg>
+</button>

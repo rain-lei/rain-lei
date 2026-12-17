@@ -3,21 +3,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import Icon from '../../components/Icon.astro';
 ---
-<BaseLayout title="关于 · rain" description="rain，大连理工大学软件工程专业 2025 级学生。" active="about">
-  <main id="main-content" class="page-main about-main">
-    <PageHeading variant="snack">
-      <Fragment slot="title">关于 <span class="hero-name">rain</span></Fragment>
-      大连理工大学<span class="about-major">软件工程 · 2025 级</span>
-    </PageHeading>
-    <div class="about-layout">
-      <section class="about-contact surface-panel" aria-labelledby="contactHeading">
-        <h2 id="contactHeading">联系方式</h2>
-        <div class="contact-methods">
-          <a class="contact-method" href="mailto:rain__lei@outlook.com"><span class="contact-method-icon" aria-hidden="true"><Icon name="mail" /></span><span class="contact-method-copy"><small>邮箱</small><strong>rain__lei@outlook.com</strong></span><Icon name="external" /></a>
-          <a class="contact-method" href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer"><span class="contact-method-icon" aria-hidden="true"><Icon name="github" /></span><span class="contact-method-copy"><small>GitHub</small><strong>rain-lei</strong></span><Icon name="external" /></a>
-        </div>
-      </section>
-      <aside class="about-links surface-panel" aria-labelledby="aboutLinksHeading"><h2 id="aboutLinksHeading">站内</h2><a href="/articles/?category=study">课程笔记<Icon /></a><a href="/projects/">项目与小游戏<Icon /></a><a href="/#contact">友情链接<Icon /></a></aside>
+<BaseLayout title="关于 · rain" description="rain，大连理工大学软件工程专业 2025 级学生。" active="about" bodyClass="about-page">
+  <main id="main-content" class="about-main">
+    <div class="about-copy">
+      <PageHeading variant="snack">关于 <em>rain<svg viewBox="0 0 360 45" preserveAspectRatio="none" aria-hidden="true"><path d="M3 34C82 8 276 2 345 13S236 28 149 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></em></PageHeading>
+      <p>大连理工大学 · 软件工程 · 2025 级</p>
+      <div class="contact-methods">
+        <a class="contact-method" href="mailto:rain__lei@outlook.com"><Icon name="mail" />rain__lei@outlook.com</a>
+        <a class="contact-method" href="https://github.com/rain-lei" target="_blank" rel="noopener noreferrer"><Icon name="github" />rain-lei<Icon name="external" /></a>
+      </div>
+      <nav class="about-links" aria-label="站内">
+        <a href="/articles/?category=study">课程笔记<Icon /></a>
+        <a href="/projects/">项目<Icon /></a>
+        <a href="/#contact">友情链接<Icon /></a>
+      </nav>
     </div>
   </main>
 </BaseLayout>

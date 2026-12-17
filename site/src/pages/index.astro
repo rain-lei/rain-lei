@@ -1,21 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
 import ArticleArtwork from '../components/ArticleArtwork.astro';
-import { coverPresets, resolveCover } from '../lib/covers';
+import { resolveCover } from '../lib/covers';
+import Appearance from '../components/Appearance.astro';
+import Masthead from '../components/Masthead.astro';
+import RandomRead from '../components/RandomRead.astro';
+import Loopy from '../components/Loopy.astro';
 import { categoryLabels, postSlug, sortPosts } from '../lib/posts';
 import ViewCounter from '../components/ViewCounter.astro';
 import friendLinks from '../../../friend-links.json';
 import '../lighthouse/style.css';
-import '../lighthouse/models.css';
-import doro from '../lighthouse/assets/doro.png';
-import reading from '../lighthouse/assets/reading.webp';
-import headphones from '../lighthouse/assets/headphones.webp';
-import snack from '../lighthouse/assets/snack.webp';
+import ModelStudio from '../components/ModelStudio.astro';
 import skyArt from '../lighthouse/assets/sky.webp';
 import dawnArt from '../lighthouse/assets/dawn.webp';
 import capeArt from '../lighthouse/assets/cape.webp';
-import bookArt from '../lighthouse/assets/book.webp';
-import consoleArt from '../lighthouse/assets/console.webp';
+import Journal from '../components/Journal.astro';
+import Pocket from '../components/Pocket.astro';
 import shoreArt from '../lighthouse/assets/shore.webp';
 import morningShoreArt from '../lighthouse/assets/morningShore.webp';
 import partsArt from '../lighthouse/assets/parts.webp';
@@ -26,13 +26,10 @@ const title = 'rain 的博客 · 云上灯塔';
 const description = 'rain 的博客';
 const canonical = new URL('/', Astro.site || Astro.url);
 const shareImage = new URL(capeArt.src, canonical);
-// Pre-sized copies of the transparent originals in public/images/loopy.
-const faces = { reading, headphones, snack };
-const loopyLooks = (['reading', 'headphones', 'snack'] as const).map(key => ({ ...faces[key], name: coverPresets[key].name }));
 const posts = sortPosts(await getCollection('posts')).map(post => ({
   title: post.data.title,
   cover: resolveCover(post.data.category, post.data.cover),
-  excerpt: post.data.excerpt,
+  excerpt: post.data.contentType === 'game' ? '' : post.data.excerpt,
   category: categoryLabels[post.data.category],
   tags: post.data.tech,
   url: '/articles/' + postSlug(post) + '/',
@@ -63,19 +60,9 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={shareImage} />
   <link rel="license" href="/licenses/lighthouse/three-MIT.txt" />
-  <link rel="license" href="/licenses/lighthouse/serif-OFL.txt" />
-  <link rel="license" href="/licenses/lighthouse/signature-OFL.txt" />
-  <meta name="theme-color" content="#15245b">
+  <Appearance />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="icon" href={doro.src} type="image/png" />
-  <script is:inline>
-    try {
-      if(localStorage.getItem('rain-theme')==='light')document.documentElement.dataset.light='day';
-      if(localStorage.getItem('rain-motion')==='off')document.documentElement.dataset.motion='off';
-    } catch {}
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.dataset.motion='off';
-  </script>
   <noscript>
     <style is:inline>
       .model-hint, .tools button, .paging, [data-random].random, #friendButton { display: none !important }
@@ -86,48 +73,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
   </noscript>
 </head>
 <body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
-    <defs>
-      <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.1 8.9 14 10.7 23 12C14.1 13 13.2 15 12 24C10.8 15 9.7 13 1 12C9.8 10.7 10.8 9 12 0Z"/></symbol>
-      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-      <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-      <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
-      <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></symbol>
-      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.4v2m0 17.2v2M1.4 12h2m17.2 0h2M4.5 4.5l1.4 1.4m12.2 12.2 1.4 1.4M4.5 19.5l1.4-1.4M18.1 5.9l1.4-1.4"/></symbol>
-      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.2A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.2Z"/><path d="M17 2v6m-3-3h6"/></symbol>
-      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="2.5" d="M8 5v14M16 5v14"/></symbol>
-      <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></symbol>
-      <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2.3 0 3.9-1.7 5.3-3.8M13.6 9.4C15 7.3 16 6 18 6h3m-3-3 3 3-3 3"/></symbol>
-      <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.3-7.5 12-7.5 12s-7.5-6.7-7.5-12a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
-      <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
-      <symbol id="rotate" viewBox="0 0 24 24"><path d="M18.4 9c2.2 1 3.4 2.1 3.4 3.7C21.8 15.5 17.4 18 12 18S2 15.5 2 12.7c0-2.6 4-4.9 9-5.1M8.5 4.6l3.3 2.9-3.1 3.2"/></symbol>
-      <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
-      <symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
-      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
-      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
-      <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .9A11.37 11.37 0 0 0 8.4 23c.56.11.76-.24.76-.54v-2.13c-3.12.68-3.78-1.33-3.78-1.33-.51-1.31-1.25-1.66-1.25-1.66-1.02-.71.08-.69.08-.69 1.13.08 1.73 1.17 1.73 1.17 1.01 1.74 2.63 1.24 3.28.95.1-.73.39-1.23.71-1.51-2.49-.29-5.12-1.26-5.12-5.61 0-1.24.44-2.26 1.17-3.05-.12-.29-.51-1.45.11-3.01 0 0 .95-.31 3.1 1.16a10.8 10.8 0 0 1 5.65 0c2.15-1.47 3.09-1.16 3.09-1.16.62 1.56.23 2.72.11 3.01.73.79 1.17 1.81 1.17 3.05 0 4.36-2.64 5.32-5.14 5.6.4.36.76 1.04.76 2.11v3.1c0 .3.2.66.78.54A11.37 11.37 0 0 0 12 .9Z"/></symbol>
-    </defs>
-  </svg>
-  <a class="skip" href="#notes">跳到最近更新</a>
-  <header class="mast">
-    <div class="bar">
-      <a class="brand" aria-label="rain 的博客，返回首页" href="#home">
-        <img class="doro" src={doro.src} alt="rain 的 Doro 头像" width="44" height="44" />
-        <span>rain</span><svg class="i" aria-hidden="true"><use href="#star"/></svg>
-      </a>
-      <nav class="nav" aria-label="主导航" id="nav">
-        <a href="#home" aria-current="location">首页</a><a href="#notes">文章</a><a href="#projects">项目</a><a href="#about">关于</a>
-      </nav>
-      <div class="tools">
-        <a class="tool" href="/search/" id="searchButton" aria-label="搜索文章" aria-keyshortcuts="/" title="搜索文章  /"><svg class="i"><use href="#search"/></svg></a>
-        <button class="tool" id="theme" aria-label="切换到清晨" title="切换到清晨"><svg class="i"><use href="#sun"/></svg></button>
-        <button class="tool" id="motion" aria-label="暂停动效" title="暂停动效"><svg class="i"><use href="#pause"/></svg></button>
-        <button class="tool" id="menuButton" aria-controls="nav" aria-label="展开导航" aria-expanded="false"><svg class="i"><use href="#menu"/></svg></button>
-      </div>
-    </div>
-  </header>
+  <Masthead active="home" />
   <main id="main-content">
     <section class="opening" id="home" aria-labelledby="welcome">
       <div class="horizon" aria-hidden="true"><img class="sky" src={skyArt.src} width={skyArt.width} height={skyArt.height} alt="" fetchpriority="high"><img class="sky morning" src={dawnArt.src} width={dawnArt.width} height={dawnArt.height} alt="" fetchpriority="low"></div>
@@ -136,13 +82,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
         <div class="hello">
           <div class="greeting">
             <h1 id="welcome"><span>你好，我是</span> <em>rain<svg viewBox="0 0 360 45" preserveAspectRatio="none" aria-hidden="true"><path d="M3 34C82 8 276 2 345 13S236 28 149 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></em></h1>
-            <button type="button" class="signature-loopy" title="切换 Loopy 造型" disabled>
-              {loopyLooks.map((look, index) => (
-                <img src={look.src} alt={`${look.name}的 Loopy`} width={look.width} height={look.height} hidden={index !== 0} fetchpriority={index ? 'low' : 'auto'} />
-              ))}
-              <span class="loopy-action">，切换造型</span>
-              <svg class="i" aria-hidden="true"><use href="#star"/></svg>
-            </button>
+            <Loopy />
           </div>
           <div class="actions"><a class="primary" href="#notes">翻开笔记<svg class="i"><use href="#arrow"/></svg></a>
             <button class="random" data-random><svg class="i"><use href="#shuffle"/></svg>随便读读</button></div>
@@ -172,20 +112,14 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
     </section>
     <div class="middle">
       <section id="notes" class="frame notes chapter" aria-labelledby="note-title">
-        <div class="journal-space">
-          <div class="model-host book-view" data-model="book">
-            <div class="model-window" role="group" aria-label="星海手账立体模型，拖动旋转，点书页随机读一篇" tabindex="0"></div>
-            <div class="model-hint"><span><svg class="i"><use href="#rotate"/></svg>拖动旋转</span><button class="flip-page" aria-label="翻页抽读一篇笔记">翻页抽读</button><button class="enlarge" aria-label="放大查看星海手账"><svg class="i"><use href="#expand"/></svg>放大</button></div>
-          </div>
-          <button type="button" class="notebook" data-random aria-label="翻到一篇随机笔记"><img src={bookArt.src} loading="lazy" alt="一本有立体帆船和星盘的手账" width="1080" height="869" decoding="async"></button>
-        </div>
+        <Journal />
         <div class="journal">
           <div class="section-title"><h2 id="note-title">最近更新</h2><a class="more" href="/articles/">全部文章<svg class="i"><use href="#arrow"/></svg></a></div>
           <div class="entries">
             {posts.slice(0, 3).map((post, index) => (
               <a class="entry" href={post.url} data-idx={index}>
                 <div><time datetime={post.date}>{post.date.replaceAll('-', '.')}</time><h3>{post.title}</h3></div>
-                {post.cover ? <ArticleArtwork preset={post.cover.preset} src={post.cover.preset ? faces[post.cover.preset].src : post.cover.src} /> : <svg class="i" aria-hidden="true"><use href="#arrow" /></svg>}
+                {post.cover ? <ArticleArtwork {...post.cover} /> : <svg class="i" aria-hidden="true"><use href="#arrow" /></svg>}
               </a>
             ))}
           </div>
@@ -193,39 +127,9 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
       </section>
       <div class="divider frame" aria-hidden="true"><svg class="i"><use href="#star"/></svg></div>
       <section id="projects" class="frame projects chapter" aria-labelledby="project-title" aria-roledescription="轮播">
-        <div class="project-copy">
+        <Pocket>
           <div class="section-title"><h2 id="project-title">项目精选</h2><a class="more" href="/projects/">全部项目<svg class="i"><use href="#arrow"/></svg></a></div>
-          <div class="current-project" aria-live="polite" aria-atomic="true">
-            <h3 id="projectName">OurEDA Winter Wordle</h3>
-            <p id="projectIntro" hidden></p>
-            <div class="project-links"><a class="more" id="openProject" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer"><span>在线试玩</span><svg class="i"><use href="#ne"/></svg></a><a class="more" id="projectSource" href="https://github.com/rain-lei/oureda-25-web-winter/tree/website" target="_blank" rel="noopener noreferrer">源代码<svg class="i"><use href="#ne"/></svg></a></div>
-          </div>
-          <div class="paging">
-            <button class="circle prev" data-move="-1" aria-label="上一个项目"><svg class="i"><use href="#arrow"/></svg></button>
-            <div class="dots"><button aria-label="OurEDA Winter Wordle" aria-pressed="true"></button><button aria-label="MarketMirror" aria-pressed="false"></button><button aria-label="PPT 奖状生成器" aria-pressed="false"></button></div>
-            <button class="circle" data-move="1" aria-label="下一个项目"><svg class="i"><use href="#arrow"/></svg></button>
-          </div>
-        </div>
-        <div class="console-space">
-          <div class="model-host handheld-view" data-model="pocket">
-            <div class="model-window" role="group" aria-label="掌机立体模型，拖动旋转，方向键切换项目，红键打开项目" tabindex="0"></div>
-            <div class="model-hint"><span><svg class="i"><use href="#rotate"/></svg>拖动旋转</span><button class="open-parts" aria-label="拆解掌机"><svg class="i"><use href="#layers"/></svg>拆解</button><button class="enlarge" aria-label="放大查看掌机"><svg class="i"><use href="#expand"/></svg>放大</button></div>
-          </div>
-          <div class="handheld">
-            <img src={consoleArt.src} loading="lazy" alt="一台带有星星挂件的手绘掌机" decoding="async">
-            <a class="screen" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer" aria-label="打开 OurEDA Winter Wordle">
-              <div class="display game" aria-hidden="true"><div class="tile-row"><b>R</b><b>A</b><b>I</b><b>N</b><b>Y</b></div><div class="tile-row empty"><b></b><b></b><b></b><b></b><b></b></div></div>
-              <div class="display market" hidden aria-hidden="true">
-                <svg viewBox="0 0 220 105" fill="none"><defs><linearGradient id="curve" x2="0" y2="1"><stop stop-color="#90dbcb" stop-opacity=".32"/><stop offset="1" stop-color="#90dbcb" stop-opacity="0"/></linearGradient></defs><path d="M5 20h210M5 48h210M5 76h210M35 5v92M80 5v92M125 5v92M170 5v92" stroke="#ffffff26" stroke-dasharray="2 3"/><path d="M6 79 30 68 52 77 87 32 100 43 124 27 158 59 174 46 182 53 213 12V95H6Z" fill="url(#curve)"/><path d="M6 79 30 68 52 77 87 32 100 43 124 27 158 59 174 46 182 53 213 12" stroke="#98e6cd" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 33 49 52 72 46 104 70 125 62 158 77 186 67 213 74" stroke="#f8ba8b" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="display award" hidden aria-hidden="true"><div class="certificate"><svg class="i"><use href="#star"/></svg><strong>rain</strong><span></span></div></div>
-            </a>
-            <button class="pad left" data-move="-1" aria-label="掌机左键，切到上一项" title="上一个项目"></button>
-            <button class="pad right" data-move="1" aria-label="掌机右键，切到下一项" title="下一个项目"></button>
-            <button class="pad yellow" data-move="1" aria-label="黄色按键，切到下一项" title="下一个项目"></button>
-            <a class="pad red" href="/articles/oureda-winter-wordle/" target="_blank" rel="noopener noreferrer" aria-label="红色按键，打开当前项目" title="打开当前项目"></a>
-          </div>
-        </div>
+        </Pocket>
       </section>
     </div>
     <section id="about" class="coast" aria-labelledby="about-title">
@@ -253,13 +157,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
       </div><div class="results"></div>
     </div>
   </dialog>
-  <dialog id="surprise" aria-labelledby="surpriseTitle">
-    <div class="dialog-content">
-      <div class="section-title"><span class="mini"><svg class="i"><use href="#star"/></svg>随便读读</span><button data-close class="tool" aria-label="关闭"><svg class="i"><use href="#close"/></svg></button></div>
-      <div class="draw" aria-live="polite"><time></time><h2 id="surpriseTitle"></h2><p></p></div>
-      <div class="actions"><a class="primary" id="readNow" target="_blank" rel="noopener noreferrer">开始阅读<svg class="i"><use href="#ne"/></svg></a><button class="random" id="redraw"><svg class="i"><use href="#shuffle"/></svg>换一篇</button></div>
-    </div>
-  </dialog>
+  <RandomRead />
   <dialog id="friendList" aria-labelledby="friendTitle">
     <div class="dialog-content"><div class="section-title"><h2 id="friendTitle">友情链接</h2><button data-close class="tool" aria-label="关闭"><svg class="i"><use href="#close"/></svg></button></div><div class="friends">
         {friends.map(link => (
@@ -269,26 +167,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
         ))}
       </div><a class="more" href="https://github.com/rain-lei/rain-lei/blob/main/FRIEND_LINKS.md" target="_blank" rel="noopener noreferrer">申请友链<svg class="i"><use href="#ne"/></svg></a></div>
   </dialog>
-  <dialog id="studio" aria-labelledby="studio-label">
-    <div class="studio-top"><h2 id="studio-label">云上灯塔</h2><button id="studio-wind" aria-label="上发条，播放八音盒" hidden>♫ 上发条</button><button id="detail-tip" disabled>点模型看细节</button><button class="tool" data-close aria-label="关闭模型查看器"><svg class="i"><use href="#close"/></svg></button></div>
-    <label class="assembly-slider" hidden>
-      <span>合拢</span><input id="assemblyRange" type="range" min="0" max="100" step="1" value="100" aria-label="拆解程度" aria-valuetext="全部拆开"><span>拆开</span>
-    </label>
-    <div id="studioBody">
-      <div id="partGuide" role="group" aria-label="单独查看部件" hidden>
-        <svg aria-hidden="true" class="leaders"></svg>
-        <div class="part-labels"></div>
-      </div>
-    </div>
-    <div class="view-controls">
-      <button data-do="spin" aria-pressed="false"><svg class="i"><use href="#rotate"/></svg><span>环绕</span></button>
-      <button data-do="wire" aria-pressed="false">线框</button>
-      <button data-do="split" aria-pressed="false">拆解</button>
-      <button data-do="home">复位</button>
-      <button data-do="out" aria-label="缩小模型"><svg class="i"><use href="#minus"/></svg></button>
-      <button data-do="in" aria-label="放大模型"><svg class="i"><use href="#plus"/></svg></button>
-    </div>
-  </dialog>
+  <ModelStudio />
   <dialog id="plates" aria-labelledby="plate-title">
     <div class="studio-top">
       <h2 id="plate-title">云上灯塔</h2>

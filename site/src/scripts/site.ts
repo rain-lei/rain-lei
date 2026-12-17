@@ -2,64 +2,8 @@ import { animateUi, uiMotionEnabled } from './ui-motion';
 import { fallbackRepos, languageColors, selectRepositories, type GithubRepo } from '../lib/repositories';
 
 const body=document.body;
-const themeToggle=document.getElementById('themeToggle');
-const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-const menuToggle=document.getElementById('menuToggle');
-const mobileNav=document.getElementById('mobileNav');
 const progress=document.getElementById('scrollProgress');
 const backToTop=document.getElementById('backToTop');
-const root = document.documentElement;
-const updateTheme = () => {
-  const dark = root.dataset.theme === 'dark';
-  if (themeToggle) {
-    themeToggle.title = dark ? '切换为浅色模式' : '切换为深色模式';
-    themeToggle.setAttribute('aria-label', themeToggle.title);
-  }
-  if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
-};
-updateTheme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-  if (!root.hasAttribute('data-follow-system')) return;
-  root.dataset.theme = event.matches ? 'dark' : 'light';
-  updateTheme();
-});
-themeToggle?.addEventListener('click', () => {
-  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  delete root.dataset.followSystem;
-  root.dataset.theme = theme;
-  try { localStorage.setItem('rain-theme', theme); } catch {}
-  updateTheme();
-  const icon = themeToggle.querySelector(theme === 'dark' ? '.theme-sun' : '.theme-moon');
-  if (icon) animateUi(icon, [
-    { transform: 'rotate(-32deg) scale(.75)' },
-    { transform: 'rotate(0) scale(1)' },
-  ], { duration: 240 });
-});
-let menuAnimation:Animation|undefined;
-let menuChange=0;
-const syncMobileMenu=(open:boolean,animate=false)=>{
-  const change=++menuChange;
-  menuAnimation?.cancel();
-  menuToggle?.setAttribute('aria-expanded',String(open));
-  menuToggle?.setAttribute('aria-label',open?'关闭菜单':'打开菜单');
-  mobileNav?.setAttribute('aria-hidden',String(!open));
-  if(!mobileNav)return;
-  mobileNav.inert=!open;
-  if(open){
-    mobileNav.classList.add('is-open');
-    if(animate)menuAnimation=animateUi(mobileNav,[{opacity:0,transform:'translateY(-5px) scale(.97)'},{opacity:1,transform:'none'}],{duration:180});
-  }else{
-    menuAnimation=animate&&mobileNav.classList.contains('is-open')?animateUi(mobileNav,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px) scale(.98)'}],{duration:140,fill:'forwards'}):undefined;
-    const finish=()=>{if(change===menuChange){mobileNav.classList.remove('is-open');menuAnimation?.cancel();}};
-    if(menuAnimation)void menuAnimation.finished.catch(()=>{}).then(finish);else finish();
-  }
-};
-syncMobileMenu(false);
-menuToggle?.addEventListener('click',()=>syncMobileMenu(menuToggle.getAttribute('aria-expanded')!=='true',true));
-mobileNav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>syncMobileMenu(false)));
-addEventListener('keydown',event=>{if(event.key==='Escape'&&menuToggle?.getAttribute('aria-expanded')==='true'){syncMobileMenu(false,true);menuToggle.focus({preventScroll:true});}});
-document.addEventListener('pointerdown',event=>{if(menuToggle?.getAttribute('aria-expanded')==='true'&&event.target instanceof Node&&!mobileNav?.contains(event.target)&&!menuToggle.contains(event.target))syncMobileMenu(false,true);});
-matchMedia('(min-width:761px)').addEventListener('change',event=>{if(event.matches)syncMobileMenu(false);});
 const updateScroll=()=>{
   const visible=scrollY>620;
   if(backToTop){backToTop.classList.toggle('is-visible',visible);backToTop.inert=!visible;}
@@ -69,23 +13,7 @@ addEventListener('scroll',updateScroll,{passive:true});
 addEventListener('resize',updateScroll);
 new ResizeObserver(updateScroll).observe(body);
 updateScroll();
-backToTop?.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches||body.dataset.motion==='off'?'instant':'smooth'}));
-
-const randomReadLink=document.querySelector<HTMLAnchorElement>('[data-random-read]');
-const randomReadButton=document.querySelector<HTMLButtonElement>('[data-random-draw]');
-const randomReadOptions=[...document.querySelectorAll<HTMLAnchorElement>('[data-random-source]')];
-if(randomReadLink&&randomReadButton&&randomReadOptions.length>1){
-  const randomReadTitle=randomReadLink.querySelector('strong');
-  let selected=randomReadOptions.findIndex(option=>option.href===randomReadLink.href);
-  randomReadButton.hidden=false;
-  randomReadButton.addEventListener('click',()=>{
-    const alternatives=randomReadOptions.filter((_,index)=>index!==selected);
-    selected=randomReadOptions.indexOf(alternatives[Math.floor(Math.random()*alternatives.length)]);
-    const next=randomReadOptions[selected];
-    randomReadLink.href=next.href;
-    if(randomReadTitle)randomReadTitle.textContent=next.textContent?.trim()||'打开这篇文章';
-  });
-}
+backToTop?.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.motion==='off'?'instant':'smooth'}));
 
 const repoTargets=[...document.querySelectorAll<HTMLElement>('[data-github-repos]')];
 if(repoTargets.length){
@@ -131,18 +59,10 @@ if(repoTargets.length){
 }
 
 // A missing or blocked cover falls back to the same full-width text layout.
-document.querySelectorAll<HTMLImageElement>('.post-preview .post-cover img').forEach(image => {
+document.querySelectorAll<HTMLImageElement>('.archive-item .post-cover img, .search-recent-grid .post-cover img, .article-title .post-cover img').forEach(image => {
   const removeCover = () => image.closest('.post-cover')?.remove();
   image.addEventListener('error', removeCover, { once: true });
   if (image.complete && !image.naturalWidth) removeCover();
-});
-
-document.querySelectorAll<HTMLImageElement>('.friend-link-avatar img').forEach(image=>{
-  const show=()=>image.parentElement?.classList.add('has-image');
-  const hide=()=>image.hidden=true;
-  image.addEventListener('load',show,{once:true});
-  image.addEventListener('error',hide,{once:true});
-  if(image.complete){if(image.naturalWidth)show();else hide();}
 });
 
 const filters=[...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];

@@ -1,0 +1,110 @@
+/* The handheld is the project picker. All repositories remain ordinary links. */
+.project-stage { display:grid; grid-template-columns:minmax(0,1fr) 46%; gap:6%; align-items:center; padding:clamp(18px,2.7vw,43px) 0 clamp(55px,6.8vw,106px); }
+.project-stage .project-copy { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; min-width:0; }
+.project-stage .current-project { grid-column:1/-1; margin-top:34px; min-height:178px; }
+.project-stage .current-project :is(h2,h3) { margin:0; line-height:1.45; font-size:clamp(23px,2.25vw,32px); text-wrap:balance; }
+.project-stage .current-project p { margin:10px 0 0; font-size:15px; text-wrap:pretty; }
+.project-stage .project-links { margin-top:18px; align-items:center; }
+.project-stage .project-links .more:first-child { background:var(--accent); color:var(--accent-ink); min-height:45px; padding:5px 20px; border-radius:26px; gap:10px; font-weight:550; }
+.project-stage .paging,.project-stage .dots,.project-stage .circle { display:flex; align-items:center; }
+.project-stage .paging { grid-area:1/2; margin:0; }
+.project-stage .circle { justify-content:center; }
+.project-stage .circle:hover { background:var(--hover); color:var(--accent); }
+.project-stage .console-space { max-width:485px; justify-self:center; }
+.project-stage .handheld { position:absolute; top:50%; transform:translateY(-50%) rotate(-5deg); }
+.project-stage .handheld img { display:block; width:100%; }
+.project-stage .handheld-view .model-hint { bottom:-3%; }
+.project-stage .screen { font-family:var(--sans); }
+.project-stage .dots { gap:2px; }
+.repo-shelf { min-width:0; }
+.repo-shelf .section-heading { margin-bottom:24px; }
+.github-repo-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(45px,6vw,92px); }
+.github-repo-card,.github-repo-row { display:flex; align-items:center; gap:18px; min-width:0; justify-content:space-between; border-top:1px solid var(--rule); padding:25px 0; }
+.github-repo-card { align-items:flex-start; padding:28px 0 32px; }
+.repo-row-copy,.repo-card-content { min-width:0; overflow-wrap:anywhere; display:block; flex:1; }
+.repo-title-row,.repo-title-wrap,.repo-meta,.repo-language,.repo-topics { display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+.repo-title-row { flex-wrap:nowrap; justify-content:space-between; }
+.repo-title-wrap strong { font:500 clamp(23px,2vw,29px)/1.35 Georgia,serif; color:var(--ink); }
+.repo-row-copy strong { font-size:17px; font-weight:550; }
+.repo-row-copy small,.repo-description { margin-top:5px; display:block; color:var(--body); font-size:14px; }
+.repo-description { margin:12px 0 17px; }
+.repo-meta,.repo-topics { font-size:12px; color:var(--sub); gap:10px 17px; }
+.repo-meta:empty,.repo-topics:empty { display:none; }
+.repo-topics { margin-top:11px; }
+.repo-topics em { font-style:normal; }
+.repo-topics em::before { content:"#"; margin-right:3px; opacity:.65; }
+.repo-language { gap:6px; }
+.repo-language i { height:8px; width:8px; border-radius:50%; background:var(--language-color); box-shadow:0 0 0 1px var(--rule); }
+.repo-arrow { color:var(--accent); font-size:20px; font-family:var(--sans); }
+.repo-shelf .github-repo-list--compact { border-bottom:1px solid var(--rule); }
+/* Personal page and missing route */
+.about-page .page-shell,.not-found-page .page-shell { display:grid; align-items:center; }
+.about-main { padding:clamp(36px,7vh,95px) 0 clamp(80px,18vh,270px); }
+.about-copy { width:max-content; max-width:100%; }
+.about-page .page-heading { align-items:center; font-size:clamp(41px,4.1vw,67px); gap:.25em; }
+.about-page .page-heading em { font:var(--signature); font-size:1.55em; position:relative; letter-spacing:-.055em; color:var(--accent); }
+.about-page .page-heading em svg { position:absolute; left:-4%; width:130%; height:36%; bottom:-7%; }
+.about-page .page-heading .signature-loopy { height:1.7em; width:1.32em; }
+.about-page .page-heading .signature-loopy img { height:1.99em; }
+.about-copy p { margin:26px 0 30px; color:var(--body); font-size:17px; letter-spacing:.04em; }
+.contact-methods,.contact-method,.about-links,.about-links a,.not-found-actions { display:flex; align-items:center; flex-wrap:wrap; }
+.contact-methods { gap:8px 30px; }
+.contact-method,.about-links a { min-height:44px; gap:10px; font-size:15px; }
+.contact-method:hover,.about-links a:hover { color:var(--accent); }
+.contact-method .icon:last-child,.about-links .icon { width:15px; }
+.about-links { margin-top:22px; border-top:1px solid var(--rule); padding-top:18px; gap:7px 27px; }
+.about-links a { color:var(--accent); gap:6px; font-size:14px; }
+.about-page .page-foot { margin-top:0; border:0; color:#fff8ea; text-shadow:0 1px 4px #04102f; }
+.about-page .page-foot a { color:inherit; }
+.not-found-main { display:grid; grid-template-columns:1fr 1fr; align-items:center; justify-items:center; gap:4%; padding:36px 0; }
+.not-found-copy .page-heading { font-size:clamp(76px,8vw,132px); }
+.not-found-copy .page-heading h1 { font:italic 400 1em/1.2 Georgia,serif; letter-spacing:-.05em; color:var(--accent); }
+.not-found-copy .signature-loopy { font-size:.55em; align-self:end; height:1.7em; }
+.not-found-copy p { margin:16px 0 30px; font-size:17px; color:var(--body); }
+.not-found-actions { gap:12px 26px; }
+.lost-lighthouse { width:min(100%,460px); filter:drop-shadow(0 20px 16px #0b173733); }
+.not-found-page .page-foot { margin-top:0; }
+@media (max-width:960px) {
+  .project-stage { gap:4%; }
+  .about-main { padding-bottom:22vh; }
+  .project-stage .paging { gap:8px; }
+  .project-stage .circle { width:37px; height:37px; }
+  .project-stage .dots button { width:20px; }
+}
+@media (max-width:760px) {
+  .project-stage { display:flex; flex-direction:column; align-items:stretch; padding:27px 0 52px; }
+  .project-stage .project-copy { display:contents; }
+  .project-stage .page-heading { order:0; }
+  .project-stage .console-space { order:1; width:min(89%,335px); margin:5px auto 19px; }
+  .project-stage .current-project { order:3; text-align:center; margin:0; min-height:0; }
+  .project-stage .current-project p { font-size:14px; margin:9px auto 0; max-width:23em; min-height:0; }
+  .project-stage .project-links { margin:14px 0 0; justify-content:center; gap:20px; }
+  .project-stage .project-links .more:first-child { min-height:41px; font-size:14px; }
+  .project-stage .paging { order:2; justify-content:center; margin:0 0 15px; }
+  .project-stage .circle { width:38px; height:38px; }
+  .project-stage .current-project :is(h2,h3) { font-size:23px; }
+  .repo-shelf .section-heading { margin-bottom:15px; }
+  .github-repo-list { grid-template-columns:1fr; }
+  .github-repo-card,.github-repo-row { padding:21px 0; }
+  .repo-row-copy strong { font-size:16px; }
+  .repo-title-wrap strong { font-size:22px; }
+  .repo-row-copy small,.repo-description { font-size:13px; }
+  .about-page .page-shell { align-items:start; }
+  .about-main { padding:clamp(35px,6.2svh,64px) 0 clamp(230px,35svh,365px); }
+  .about-copy p { margin:25px 0 17px; font-size:15px; }
+  .about-page .page-heading { font-size:clamp(36px,9.5vw,51px); }
+  .contact-methods { gap:0 22px; }
+  .contact-method { font-size:14px; min-height:40px; gap:7px; }
+  .about-links { gap:4px 18px; margin-top:12px; padding-top:9px; }
+  .about-links a { font-size:13px; }
+  .not-found-main { display:flex; flex-direction:column; align-items:center; gap:35px; text-align:center; padding:25px 0; }
+  .not-found-main .page-heading { margin-inline:auto; }
+  .not-found-copy p { margin:10px 0 20px; }
+  .lost-lighthouse { width:min(75%,280px); }
+}
+@media(max-width:390px) {
+  .about-copy p { font-size:14px; letter-spacing:.01em; }
+  .about-links { gap:4px 13px; }
+  .contact-methods { gap:0 16px; }
+  .contact-method { font-size:13px; }
+}

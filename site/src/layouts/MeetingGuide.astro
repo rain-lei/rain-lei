@@ -1,0 +1,46 @@
+---
+import Appearance from '../components/Appearance.astro';
+import Masthead from '../components/Masthead.astro';
+import Backdrop from '../components/Backdrop.astro';
+import '../lighthouse/theme.css';
+import '../styles/sky.css';
+import '../styles/meeting.css';
+
+interface Props { source: string }
+const { source } = Astro.props;
+// Preserve the self-contained lesson (including images, demos, print hooks and license).
+// Only its toolbar is replaced. Other standalone HTML documents keep their own shells.
+const headStart = source.indexOf('<head>');
+const headEnd = source.indexOf('</head>');
+const lessonStart = source.indexOf('<section class="hero" id="top"');
+const lessonEnd = source.lastIndexOf('</body>');
+if (headStart < 0 || headEnd < headStart || lessonStart < headEnd || lessonEnd < lessonStart) {
+  throw new Error('Unexpected meeting guide markup');
+}
+const head = source.slice(headStart + 6, headEnd)
+  .replace('content="light" name="color-scheme"', 'content="light dark" name="color-scheme"')
+  .replace(':root{--ink:', ':where(:root){--ink:');
+const lesson = source.slice(lessonStart, lessonEnd);
+---
+<!doctype html>
+<html lang="zh-CN" data-light="night" data-motion="on">
+  <head>
+    <Fragment set:html={head} />
+    <Appearance />
+  </head>
+  <body class="guide-page">
+    <Backdrop />
+    <Masthead active="articles" skipTarget="#article">
+      <button slot="tools" type="button" aria-controls="sidebar" aria-expanded="false" class="nav-button mobile-toc" id="open-toc">目录</button>
+    </Masthead>
+    <div aria-hidden="true" class="reading-bar" id="reading-bar"></div>
+    <div class="guide-actions">
+      <a class="blog-return" href="/articles/" data-list-return>← <span>文章列表</span></a>
+      <button class="nav-button" type="button" id="print-guide">打印</button>
+    </div>
+    <Fragment set:html={lesson} />
+    <script>
+      import '../scripts/article-return';
+    </script>
+  </body>
+</html>

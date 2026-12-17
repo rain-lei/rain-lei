@@ -1,240 +1,49 @@
-/* The scene ends in the page color, so long articles have a quiet reading surface. */
-.loopy-backdrop {
-  --sky: url('/images/sky-dawn.webp');
-  --veil: rgb(255 249 253 / 20%);
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(640px, 55vw, 900px);
-  pointer-events: none;
-  overflow: hidden;
-  background:
-    linear-gradient(to bottom, var(--veil) 0%, var(--veil) 51%, var(--paper) 100%),
-    var(--sky) 50% 53% / cover no-repeat;
+/* Only the header has scenery. The reading surface below it is opaque. */
+.page-sky {
+  --art:url('../lighthouse/assets/sky.webp');
+  --haze:rgb(16 29 62 / .18);
+  pointer-events:none; position:absolute; z-index:-1; inset:0 0 auto; overflow:hidden;
+  height:var(--sky-height,440px);
+  background:linear-gradient(180deg,transparent 0%,var(--haze) 46%,var(--middle) 100%),var(--art) center 57%/100% 100% no-repeat;
 }
-[data-theme="dark"] .loopy-backdrop {
-  --sky: url('/images/sky-night.webp');
-  --veil: rgb(30 24 55 / 12%);
+[data-light=day] .page-sky { --art:url('../lighthouse/assets/dawn.webp'); --haze:rgb(255 250 241 / .26); }
+.page-sky .i { position:absolute; top:32%; left:6.5%; font-size:9px; color:#ffedc7; }
+.page-sky .i:nth-child(2) { top:24%; left:37%; font-size:6px; animation-delay:-2s; }
+.page-sky .i:nth-child(3) { top:48%; left:57%; font-size:11px; animation-delay:-1s; }
+.page-sky .i:nth-child(4) { top:36%; left:92%; font-size:7px; animation-delay:-3s; }
+[data-light=day] .page-sky .i { color:#fff; }
+[data-motion=on] .page-sky .i { animation-name:twinkle; animation-duration:4s; animation-iteration-count:infinite; animation-timing-function:ease-in-out; }
+@keyframes twinkle { 0%,100%{opacity:.45; scale:.78} 50%{opacity:1; scale:1.06} }
+.archive-page { --sky-height:clamp(410px,36vw,530px); }
+.projects-page { --sky-height:clamp(485px,44vw,650px); }
+.article-page { --sky-height:clamp(370px,32vw,490px); }
+.article-page .page-sky { --haze:rgb(16 29 62 / .55); }
+[data-light=day] .article-page .page-sky { --haze:rgb(255 250 241 / .58); }
+.article-page .page-sky .i { opacity:.48; }
+.article-page .page-sky .i:nth-child(2),.article-page .page-sky .i:nth-child(3) { display:none; }
+.search-page { --sky-height:clamp(395px,34vw,515px); }
+.not-found-page { --sky-height:100%; }
+.about-page .page-sky {
+  --coast:url('../lighthouse/assets/shore.webp');
+  height:100%; background:linear-gradient(180deg,transparent 60%,rgb(5 19 45 / .18) 75%,rgb(5 19 45 / .64)),var(--coast) 72% 50%/cover no-repeat;
 }
-.home-page .loopy-backdrop {
-  height: clamp(775px, 62vw, 1020px);
-  background-image: linear-gradient(to bottom, var(--veil), transparent 45%, var(--paper) 100%), var(--sky);
-}
-.home-hero {
-  display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  align-items: center;
-  min-height: clamp(360px, 28vw, 416px);
-  padding-inline: 6.3% 4.5%;
-}
-.hero-copy { position: relative; z-index: 1; padding-bottom: 6px; }
-.hero-copy h1 {
-  margin: 0;
-  font-size: clamp(48px, 4.65vw, 70px);
-  font-weight: 650;
-  letter-spacing: -.042em;
-  line-height: 1.24;
-  color: var(--ink);
-}
-.hero-name {
-  position: relative;
-  display: inline-block;
-  font: italic 700 1.27em/1.1 var(--signature);
-  letter-spacing: -.052em;
-  color: var(--rose);
-  margin-right: .085em;
-}
-.signature-stroke {
-  position: absolute;
-  left: 1%;
-  bottom: -.045em;
-  width: 103%;
-  height: .14em;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke: #d5608c;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  opacity: .76;
-}
-[data-theme="dark"] .signature-stroke { stroke: #ffb4d0; }
-.hero-copy > p {
-  margin: 20px 0 30px;
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.7;
-  letter-spacing: .02em;
-  color: color-mix(in srgb, var(--ink) 74%, var(--muted));
-}
-
-/* The character, its orbit and the pointer response share a local coordinate space. */
-.loopy-scene {
-  --look-x: 0px;
-  --look-y: 0px;
-  --look-tilt: 0deg;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-width: 0;
-}
-.loopy-stage, .loopy-still {
-  display: block;
-  width: min(100%, clamp(302px, 24vw, 350px));
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 17px 14px rgb(72 37 66 / 13%));
-}
-.loopy-scene.is-small { width: clamp(145px, 13vw, 177px); }
-.loopy-stage {
-  border: 0;
-  border-radius: 46%;
-  padding: 0;
-  background: none;
-  transform: translate3d(var(--look-x),var(--look-y),0) rotate(var(--look-tilt));
-}
-.loopy-arrival,.loopy-bob,.loopy-greeting,.loopy-stage img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 78%;
-  object-fit: contain;
-}
-.loopy-bob { animation: loopy-sway 8.4s ease-in-out infinite; }
-.loopy-shadow {
-  position: absolute;
-  z-index: -1;
-  width: 45%;
-  height: 5%;
-  bottom: 0;
-  border-radius: 50%;
-  background: #9245692e;
-  filter: blur(11px);
-  animation: shadow-breathe 8.4s ease-in-out infinite;
-}
-[data-theme="dark"] .loopy-shadow { background: #0c031a66; }
-.loopy-star, .hello-spark {
-  position: absolute;
-  pointer-events: none;
-  color: #fff;
-  text-shadow: 0 0 12px #ffecf5;
-}
-.loopy-star { top: 19%; right: 15%; font-size: 29px; animation: star-breathe 6s ease-in-out infinite; }
-.loopy-star::before, .loopy-star::after { content: '✦'; position: absolute; font-size: .47em; }
-.loopy-star::before { top: .2em; right: -.68em; }
-.loopy-star::after { left: -1em; bottom: 0; }
-.is-small .loopy-star { right: 1%; font-size: 19px; }
-.hello-spark { opacity: 0; left: 12%; top: 24%; font-size: 24px; }
-.hello-spark:last-child { left: auto; right: 5%; top: 32%; font-size: 17px; }
-
-.orbit {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  transform: translate(calc(var(--look-x) * -.6),calc(var(--look-y) * -.5));
-}
-.orbit::before {
-  content: "";
-  position: absolute;
-  inset: 25% 4% 24%;
-  transform: rotate(-19deg);
-  border: 1px solid rgb(255 255 255 / 72%);
-  border-radius: 50%;
-  mask-image: linear-gradient(135deg, black 10%, #0002 42%, black);
-}
-.bubble {
-  position: absolute;
-  display: block;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse 12% 7% at 32% 19%, #fffd, transparent 95%),
-    radial-gradient(ellipse 36% 32% at 70% 85%, #fff8, transparent),
-    radial-gradient(ellipse at 53% 46%, #ffd7ea05 42%, #ffecfe59 62%, #fff8 75%);
-  box-shadow:
-    inset 1px 2px 3px #fffc,
-    inset -2px -3px 8px #fff9,
-    inset 3px -5px 10px #e680ae56,
-    inset -3px 4px 9px #9dc6ff70,
-    0 4px 14px #bc739e25;
-}
-.bubble-near { width: 12%; top: 29%; left: 6%; }
-.bubble-far { width: 8.5%; bottom: 22%; right: 8%; }
-.bubble-tiny { width: 4.5%; top: 19%; left: 21%; }
-[data-theme="dark"] .bubble { opacity: .76; }
-.loopy-cursor { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 25; pointer-events: none; }
-
-@keyframes loopy-sway {
-  0%,100% { transform: translateY(1px) rotate(-.8deg); }
-  50% { transform: translateY(-5px) rotate(.9deg); }
-}
-@keyframes shadow-breathe {
-  0%,100% { scale: 1; opacity: 1; }
-  50% { scale: .92; opacity: .7; }
-}
-@keyframes star-breathe {
-  0%,100% { transform: rotate(-6deg) scale(.9); opacity: .7; }
-  50% { transform: rotate(10deg) scale(1.04); opacity: 1; }
-}
-
-@media (max-width: 1070px) {
-  .home-hero { min-height: 348px; padding-inline: 5% 3%; }
-  .hero-copy h1 { font-size: clamp(43px,5.2vw,55px); }
-  .loopy-stage { width: min(100%,285px); }
-}
-@media (max-width: 840px) {
-  .home-hero { min-height: 314px; padding-inline: 3% 1%; }
-  .loopy-stage { width: min(100%,254px); }
-  .hero-copy > p { font-size: 15px; }
-  .home-hero .v2-button { padding-inline: 19px; gap: 10px; }
-}
-@media (max-width: 760px) {
-  .loopy-backdrop, .home-page .loopy-backdrop { height: 620px; background-position: center, 67% 50%; }
-  .loopy-scene.is-small { width: clamp(92px, 20vw, 132px); }
-  .home-hero { min-height: 282px; grid-template-columns: minmax(285px, 1.2fr) 1fr; }
-  .hero-copy h1 { font-size: clamp(36px, 6vw, 44px); }
-  .hero-copy > p { margin: 16px 0 23px; font-size: 14px; letter-spacing: 0; }
-  .loopy-stage { width: min(100%,235px); }
-  .loopy-star { font-size: 22px; }
-}
-@media (max-width: 572px) {
-  .home-hero {
-    grid-template-columns: minmax(0,1fr) 42%;
-    grid-template-rows: 1fr auto;
-    gap: 0 4px;
-    padding: 30px 2% 32px;
-    min-height: 0;
+[data-light=day] .about-page .page-sky { --coast:url('../lighthouse/assets/morningShore.webp'); }
+@media(max-width:760px) {
+  .page-sky { background-size:auto,cover; background-position:center,65% 50%; }
+  .page-sky .i:nth-child(1) { top:20%; left:4%; }
+  .page-sky .i:nth-child(3) { top:23%; left:65%; }
+  .archive-page { --sky-height:350px; }
+  .projects-page { --sky-height:590px; }
+  .article-page { --sky-height:340px; }
+  .search-page { --sky-height:375px; }
+  .about-page .page-sky {
+    --ocean-sky:#09193e;
+    background:linear-gradient(180deg,transparent 70%,#05152d9c),
+      linear-gradient(180deg,var(--ocean-sky) 0%, transparent 28%) bottom/100% min(54svh,470px) no-repeat,
+      var(--coast) 80% bottom/auto min(54svh,470px) no-repeat, var(--ocean-sky);
   }
-  .hero-copy { display: contents; }
-  .hero-copy h1 {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-    font-size: clamp(26px, 8vw, 43px);
-    line-height: 1.35;
-    white-space: nowrap;
-  }
-  .home-hero .loopy-scene { grid-column: 2; grid-row: 1 / 3; }
-  .loopy-stage { width: min(100%,203px); }
-  .hero-copy > p {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    margin: 14px 0 12px;
-    line-height: 1.7;
-  }
-  .hero-copy > p span { display: block; }
-  .home-hero .hero-cta { grid-column: 1/-1; gap: 12px; margin-top: 15px; }
-  .home-hero .v2-button { min-width: 118px; }
-  .loopy-star { right: 9%; font-size: 17px; }
-  .orbit::before { inset-inline: -6%; }
-  .bubble-near { left: 0; width: 15%; }
-  .bubble-tiny { left: 13%; }
-  .bubble-far { right: 0; width: 11%; }
+  [data-light=day] .about-page .page-sky { --ocean-sky:#aacbf4; }
 }
-@media (max-width: 365px) {
-  .home-hero { padding-inline: 1%; }
-  .home-hero .v2-button { min-width: 0; padding-inline: 18px; }
-  .hero-copy > p { font-size: 13px; }
+@media(min-width:761px) and (max-aspect-ratio:5/4) {
+  .about-page .page-sky { background-position:center,70% 50%; }
 }

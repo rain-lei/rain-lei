@@ -28,7 +28,7 @@ const presets = Object.keys(coverPresets) as CoverPreset[];
     </div>
   </div>
   <div class="template-grid">
-    <div class="cover-editor glass-panel">
+    <div class="cover-editor">
       <div class="article-fields">
         <label>文章
           <select id="coverPost">
@@ -36,7 +36,7 @@ const presets = Object.keys(coverPresets) as CoverPreset[];
             <optgroup label="已发布文章">
               {posts.map(post => (
                 <option value={post.id} data-url={editPostUrl(post)} data-category={post.data.category}
-                        data-excerpt={post.data.excerpt} data-date={formatDate(post.data.date)}
+                        data-excerpt={post.data.contentType === 'game' ? '' : post.data.excerpt} data-date={formatDate(post.data.date)}
                         data-cover={post.data.cover === false ? 'none' : post.data.cover || 'auto'}>
                   {post.data.title}
                 </option>
@@ -171,6 +171,7 @@ const presets = Object.keys(coverPresets) as CoverPreset[];
   #coverExample { margin-inline: 22px; border-top: 1px solid var(--line); }
   #coverExample h3 { font-size: 17px; }
   #coverExample p { font-size: 13px; }
+  #coverExample p:empty { display: none; }
   #coverExample :global(.post-cover) { width: min(25%, 114px); }
   .snippet-foot { margin-top: auto; border-top: 1px solid var(--line); }
   .snippet-foot p { margin: 0; }

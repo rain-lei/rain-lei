@@ -1,10 +1,15 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import '../../../styles/reading.css';
+import MeetingGuide from '../../../layouts/MeetingGuide.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleArtwork from '../../../components/ArticleArtwork.astro';
+import { resolveCover } from '../../../lib/covers';
+import doro from '../../../lighthouse/assets/doro.png';
 import ViewCounter from '../../../components/ViewCounter.astro';
 import ArticleReading from '../../../components/ArticleReading.astro';
-import { categoryLabels, estimateRead, formatDate, postSlug, sortPosts } from '../../../lib/posts';
+import { categoryLabels, estimateRead, formatDate, postSlug, sortPosts, titlePhrases } from '../../../lib/posts';
 
 export async function getStaticPaths(){
   const posts=sortPosts(await getCollection('posts'));
@@ -18,6 +23,7 @@ const others=posts
   .filter(item=>postSlug(item)!==postSlug(post))
   .sort((a,b)=>Number(b.data.category===post.data.category)-Number(a.data.category===post.data.category))
   .slice(0,3);
+const cover = resolveCover(post.data.category, post.data.cover);
 const contentLabel=post.data.contentType==='game'?'小游戏':categoryLabels[post.data.category];
 const htmlDocuments = import.meta.glob<string>('../../../../../content/documents/*.html', {
   query: '?raw', import: 'default', eager: true,
@@ -29,32 +35,43 @@ if (post.data.htmlDocument && !documentHtml) {
   throw new Error(`Missing HTML document: ${post.data.htmlDocument}`);
 }
 ---
-{documentHtml ? <Fragment set:html={documentHtml} /> :
-<BaseLayout title={`${post.data.title} · rain`} description={post.data.excerpt} active="articles" bodyClass="article-page" type="article" publishedTime={post.data.date} updatedTime={post.data.updated} tags={post.data.tech}>
+{documentHtml ? (
+  post.data.htmlDocument === 'blockchain-fifth-meeting-2026.html'
+    ? <MeetingGuide source={documentHtml} />
+    : <Fragment set:html={documentHtml} />
+) :
+<BaseLayout title={`${post.data.title} · rain`} description={post.data.contentType === 'game' ? post.data.title + ' · 在线试玩' : post.data.excerpt} active="articles" bodyClass="article-page" type="article" publishedTime={post.data.date} updatedTime={post.data.updated} tags={post.data.tech}>
   <Fragment slot="reading-tools">{sections.length > 1 && <ArticleReading />}</Fragment>
   <main id="main-content">
     <article class="article-wrap" data-pagefind-body>
-      <div class="article-heading">
+      <header class="article-heading">
         <a class="back-crumb" href="/articles/" data-list-return data-pagefind-ignore>← <span>文章列表</span></a>
+        <div class="article-title">
+          <div>
+            <h1 data-pagefind-meta="title">{titlePhrases(post.data.title).map(part => <span>{part}</span>)}</h1>
+            {post.data.contentType !== 'game' && <p class="article-deck">{post.data.excerpt}</p>}
+          </div>
+          {cover && <ArticleArtwork {...cover} />}
+        </div>
         <div class="article-meta" data-pagefind-ignore>
-          <span data-pagefind-meta="date">发布 {formatDate(post.data.date)}</span>
-          {post.data.updated&&<span class="article-updated">更新 {formatDate(post.data.updated)}</span>}
+          <a class="article-byline" href="/about/" aria-label="关于作者 rain">
+            <img class="avatar" src={doro.src} alt="" width="34" height="34" />
+            <span>rain</span>
+          </a>
+          <span class="article-dates">
+            <span data-pagefind-meta="date">发布 {formatDate(post.data.date)}</span>
+            {post.data.updated && <span>更新 {formatDate(post.data.updated)}</span>}
+          </span>
           <span>{post.data.contentType==='game'?'在线试玩':estimateRead(post.body||'')}</span>
           <ViewCounter scope="page" />
-          <span class="article-category" data-pagefind-meta="category">{contentLabel}</span>
+          <a class="article-category" href={'/articles/?category=' + post.data.category} data-pagefind-meta="category">{contentLabel}</a>
         </div>
-        <h1 data-pagefind-meta="title">{post.data.title}</h1>
-        <p class="article-deck">{post.data.excerpt}</p>
-        <a class="article-byline" href="/about/" aria-label="关于作者 rain" data-pagefind-ignore>
-          <img class="avatar" src="/images/github-avatar.png" data-github-avatar alt="" width="34" height="34" />
-          <span>rain</span>
-        </a>
-      </div>
+      </header>
 
       {post.data.contentType==='game'&&post.data.playUrl&&
         <section class="game-stage" data-pagefind-ignore>
           <div class="game-stage-head">
-            <div><p class="v2-kicker">小游戏</p><h2>在线试玩</h2></div>
+            <h2>在线试玩</h2>
             <div class="game-actions">
               <a href={post.data.playUrl} target="_blank" rel="noopener noreferrer">全屏打开 ↗</a>
               {post.data.repository&&<a href={post.data.repository} target="_blank" rel="noopener noreferrer">查看源码 ↗</a>}
@@ -101,19 +118,8 @@ if (post.data.htmlDocument && !documentHtml) {
     </section>
   </main>
   <script>
-    // Keep article URLs shareable. Only a visit from this site's list or search changes the return link.
-    if (document.referrer) {
-      const from = new URL(document.referrer);
-      if (from.origin === location.origin && ['/articles/', '/search/'].includes(from.pathname)) {
-        const label = from.pathname === '/search/'
-          ? (from.searchParams.get('q') ? '搜索结果' : '搜索文章')
-          : (from.search ? '筛选结果' : '文章列表');
-        for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-list-return]')) {
-          link.href = from.pathname + from.search;
-          link.querySelector('span')!.textContent = label;
-        }
-      }
-    }
+    import '../../../scripts/article-return';
+
     const shareButton=document.getElementById('shareLink') as HTMLButtonElement|null;
     const shareStatus=document.getElementById('shareLinkStatus');
     const resetShare=()=>{if(!shareButton)return;shareButton.innerHTML='<span aria-hidden="true">↗</span><b>分享文章</b>';shareButton.setAttribute('aria-label','分享文章');};

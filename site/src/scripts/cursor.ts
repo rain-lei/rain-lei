@@ -28,13 +28,13 @@ function mountCursor(motionAllowed:()=>boolean,finePointer:MediaQueryList) {
   function tick(now:number) {
     frame=0;if(!enabled()){reset();return;}
     clear();echoes=echoes.filter(e=>now-e.born<440);
-    const dark=document.documentElement.dataset.theme==='dark';
+    const dark=document.documentElement.dataset.light==='night';
     if(outline)for(const echo of echoes){
       const age=(now-echo.born)/440;
       const alpha=Math.sin(Math.min(1,age*5)*Math.PI/2)*Math.pow(1-age,1.7)*.36;
       const scale=echo.size/166*(1-age*.2);
       ctx.save();ctx.translate(echo.x+echo.drift*age,echo.y-age*9);ctx.rotate(echo.tilt+age*.12);ctx.scale(scale,scale);ctx.translate(-128,-95);
-      ctx.globalAlpha=alpha;ctx.fillStyle=dark?'#d997b4':'#e7abc2';ctx.strokeStyle=dark?'#e4abc4':'#c07b99';ctx.lineWidth=.8/scale;
+      ctx.globalAlpha=alpha;ctx.fillStyle=dark?'#ffe3ab':'#93abcf';ctx.strokeStyle=dark?'#ffecbf':'#456895';ctx.lineWidth=.8/scale;
       ctx.fill(outline);ctx.globalAlpha=alpha*1.5;ctx.stroke(outline);ctx.restore();painted=true;
     }
     if(echoes.length)frame=requestAnimationFrame(tick);
@@ -53,7 +53,7 @@ function mountCursor(motionAllowed:()=>boolean,finePointer:MediaQueryList) {
     if(echoes.length&&!frame)frame=requestAnimationFrame(tick);
   },{passive:true});
   document.addEventListener('pointerout',event=>{if(!event.relatedTarget)reset();});
-  document.addEventListener('loopy:motion',()=>{if(!enabled())reset();});
+  document.addEventListener('rain:appearance',()=>{if(!enabled())reset();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
   window.addEventListener('blur',reset);window.addEventListener('pointercancel',reset);
   window.addEventListener('scroll',()=>{echoes=[];hasPointer=false;clear();},{passive:true});

@@ -6,13 +6,6 @@ import {chime} from './music.js';
   const $$ = (q, el=document) => [...el.querySelectorAll(q)];
   const root = document.documentElement;
   const posts=JSON.parse($('#post-index').textContent);
-  const loopy=$('.signature-loopy'), looks=$$('img',loopy);
-  let look=0;
-  loopy.disabled=false;
-  loopy.addEventListener('click',()=>{
-    look=(look+1)%looks.length;
-    looks.forEach((image,i)=>image.hidden=i!==look);
-  });
   $('.static-cape').addEventListener('click',chime);
   $('#static-wind').addEventListener('click',chime);
   const plates=$('#plates');
@@ -25,56 +18,28 @@ import {chime} from './music.js';
   });
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
-  const narrow=matchMedia('(max-width:760px)');
   const moving=()=>root.dataset.motion==='on' && !reduced.matches;
-  const save=(k,v)=>{try{localStorage.setItem('rain-'+k,v)}catch{}};
   const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n));
   const smooth=t=>t*t*(3-2*t);
-  const projects=[
-    {name:'OurEDA Winter Wordle',cta:'在线试玩',url:'/articles/oureda-winter-wordle/',repo:'https://github.com/rain-lei/oureda-25-web-winter/tree/website'},
-    {name:'MarketMirror',desc:'把不同类型的投资者放进同一个模拟市场，看看一次冲击怎样影响价格走势。',cta:'查看项目',url:'https://github.com/rain-lei/MarketMirror'},
-    {name:'PPT 奖状生成器',desc:'用一份 Excel 名单和一张 PPT 模板，给每位获奖人生成一份写着自己名字的奖状。',cta:'查看项目',url:'https://github.com/rain-lei/ppt_name_replacer'}
-  ];
-  const controls=(el,label,symbol)=>{
-    el.title=label;el.setAttribute('aria-label',label);
-    $('use',el).setAttribute('href','#'+symbol);
-  };
-  const mast=$('.mast'),nav=$('.nav'),menu=$('#menuButton');
-  function setMenu(open){
-    mast.classList.toggle('expanded',open);menu.setAttribute('aria-expanded',String(open));
-    controls(menu,open?'收起导航':'展开导航',open?'close':'menu');
-  }
-  menu.addEventListener('click',()=>setMenu(!mast.classList.contains('expanded')));
-  document.addEventListener('click',e=>{if(mast.classList.contains('expanded')&&!menu.contains(e.target))setMenu(false)});
-  mast.addEventListener('focusout',e=>{if(!mast.contains(e.relatedTarget))setMenu(false)});
-  narrow.addEventListener('change',()=>setMenu(false));
-  const theme=$('#theme'), motion=$('#motion');
-  function syncTheme(){
-    const morning=root.dataset.light==='day';
-    controls(theme,morning?'切换到星夜':'切换到清晨',morning?'moon':'sun');
-    $('meta[name="theme-color"]').content=morning?'#9ec4ef':'#15245b';
-  }
-  theme.addEventListener('click',()=>{
-    root.dataset.light=root.dataset.light==='day'?'night':'day';
-    save('theme',root.dataset.light==='day'?'light':'dark');syncTheme();refreshAnimation();
-  });
-  syncTheme();
+  const nav=$('.nav');
   const formatter=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
   function clock(){
     const now=new Date();const out=$('#clock');out.dateTime=now.toISOString();out.textContent=formatter.format(now);
     setTimeout(clock,60050-now.getSeconds()*1000-now.getMilliseconds());
   }
   clock();
-  const archive=$('#archive'),query=$('#query'),results=$('.results'),surprise=$('#surprise');
+  const archive=$('#archive'),query=$('#query'),results=$('.results');
   function present(d){
-    setMenu(false);
+    if ($('.mast.expanded')) $('#menuButton').click();
     if(!d.open)d.showModal();
     if(d===archive)query.focus({preventScroll:true});
     refreshAnimation();
   }
   for(const d of $$('dialog')){
-    $('[data-close]',d).addEventListener('click',()=>d.close());
-    d.addEventListener('click',e=>{if(e.target===d)d.close()});
+    if (!d.matches('#studio, #surprise')) {
+      $('[data-close]',d).addEventListener('click',()=>d.close());
+      d.addEventListener('click',e=>{if(e.target===d)d.close()});
+    }
     d.addEventListener('close',refreshAnimation);
   }
   function filter(){
@@ -116,63 +81,7 @@ import {chime} from './music.js';
     if(e.key==='ArrowUp')(current?.previousElementSibling||query).focus();
     else current?.nextElementSibling?.focus();
   });
-  let bag=[],last=-1;
-  function randomPost(){
-    if(!posts.length){openArchive();return}
-    if(!bag.length)bag=posts.map((_,i)=>i);
-    let k=Math.floor(Math.random()*bag.length);
-    if(bag.length>1 && bag[k]===last)k=(k+1)%bag.length;
-    last=bag.splice(k,1)[0];
-    const p=posts[last];
-    const t=$('time',surprise);t.dateTime=p.date;t.textContent=p.date.replaceAll('-','.');
-    $('#surpriseTitle').textContent=p.title;$('.draw p').textContent=p.excerpt;
-    $('#readNow').href=p.url;
-    if(surprise.open && moving())$('.draw').animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
-    present(surprise);
-  }
-  $$('[data-random],#redraw').forEach(b=>b.addEventListener('click',randomPost));
-  document.addEventListener('rain:read',()=>{
-    if(!document.hidden&&!$('dialog[open]')&&$('#notes').getBoundingClientRect().bottom>0&&$('#notes').getBoundingClientRect().top<innerHeight)randomPost();
-  });
   $('#friendButton').addEventListener('click',()=>present($('#friendList')));
-  let shownProject=0;
-  const slides=$$('.display'),dots=$$('.dots button'),project=$('#projects');
-  function showProject(n){
-    const i=shownProject=(n+projects.length)%projects.length,p=projects[i];
-    $('#projectName').textContent=p.name;
-    const intro=$('#projectIntro');
-    intro.textContent=p.desc ?? '';
-    intro.hidden=!p.desc;
-    $('#openProject span').textContent=p.cta;
-    for(const link of $$('#openProject,.red,.screen'))link.href=p.url;
-    $('.screen').setAttribute('aria-label','打开 '+p.name);
-    $('#projectSource').hidden=!p.repo;
-    if(p.repo)$('#projectSource').href=p.repo;
-    dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(i===j)));
-    slides.forEach((s,j)=>s.hidden=i!==j);
-    document.dispatchEvent(new CustomEvent('rain:project',{detail:{index:i}}));
-    if(moving())$('.current-project').animate([{opacity:.3,translate:'0 5px'},{opacity:1,translate:'none'}],{duration:280,easing:'ease-out'});
-  }
-  $$('[data-move]').forEach(b=>b.addEventListener('click',()=>showProject(shownProject+Number(b.dataset.move))));
-  dots.forEach((el,i)=>el.addEventListener('click',()=>showProject(i)));
-  let touchStart;
-  const handheld=$('.handheld');
-  handheld.addEventListener('touchstart',e=>{touchStart=e.touches[0]},{passive:true});
-  handheld.addEventListener('touchend',e=>{
-    if(!touchStart)return;
-    const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
-    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)showProject(shownProject+(dx>0?-1:1));
-    touchStart=null;
-  },{passive:true});
-  document.addEventListener('keydown',e=>{
-    if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||$('dialog[open]'))return;
-    if(e.key==='Escape'&&mast.classList.contains('expanded')){setMenu(false);menu.focus();return}
-    if(e.key==='/'&&!e.target.matches('input,textarea,[contenteditable]')){e.preventDefault();openArchive();return}
-    if(project.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(e.key)){
-      e.preventDefault();showProject(shownProject+(e.key==='ArrowRight'?1:-1));
-    }
-  });
-
   // The stars drift over the painted sky, independently of the model's camera.
   let seed=7153;
   function rng(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -232,7 +141,6 @@ import {chime} from './music.js';
   function scrollUI(){
     queued=false;
     const sy=window.scrollY;
-    mast.classList.toggle('raised',sy>42);
     let i=0;
     offsets.forEach((offset,k)=>{if(sy+innerHeight*.36>=offset)i=k;});
     if(sy>0&&sy+innerHeight>=document.documentElement.scrollHeight-4){
@@ -280,16 +188,7 @@ import {chime} from './music.js';
       paint(0);
     }
   }
-  function toggleMotion(){
-    root.dataset.motion=reduced.matches?'off':(motionPreference?'on':'off');
-    controls(motion,reduced.matches?'已跟随系统减少动态效果':moving()?'暂停动效':'开启动效',moving()?'pause':'play');
-    motion.disabled=reduced.matches;motion.setAttribute('aria-pressed',String(moving()));
-    refreshAnimation();scrollUI();
-  }
-  let motionPreference=true;
-  try{motionPreference=localStorage.getItem('rain-motion')!=='off'}catch{}
-  motion.addEventListener('click',()=>{motionPreference=!motionPreference;save('motion',motionPreference?'on':'off');toggleMotion()});
-  reduced.addEventListener('change',toggleMotion);
+  document.addEventListener('rain:appearance',()=>{refreshAnimation();scrollUI()});
   hero.addEventListener('pointermove',e=>{
     if(!enabled||!fine.matches||e.pointerType!=='mouse')return;
     mouseX=clamp(e.clientX/w)*2-1;mouseY=clamp((e.clientY+scrollY)/h)*2-1;
@@ -303,7 +202,7 @@ import {chime} from './music.js';
   window.addEventListener('resize',measure,{passive:true});
   window.addEventListener('pageshow',measure);
   document.addEventListener('rain:ready',measure);
-  measure();toggleMotion();
+  measure();refreshAnimation();
   // Links from the existing About page point to /#contact.
   const showFriends=()=>{if(location.hash==='#contact'&&!$('dialog[open]'))present($('#friendList'))};
   window.addEventListener('hashchange',showFriends);
@@ -311,8 +210,3 @@ import {chime} from './music.js';
   document.fonts.ready.then(measure);
   for(const img of $$('main img'))if(!img.complete)img.addEventListener('load',measure,{once:true});
 })();
-
-// Navigation, search, the music box and still images work without the 3D bundle.
-if (window.WebGL2RenderingContext && !new URLSearchParams(location.search).has('still')) {
-  import('./world.js').catch(error => console.warn('Using static lighthouse renders.', error));
-}

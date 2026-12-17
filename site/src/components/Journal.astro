@@ -1,0 +1,12 @@
+---
+import bookArt from '../lighthouse/assets/book.webp';
+interface Props { standalone?: boolean }
+const { standalone = false } = Astro.props;
+---
+<div class="journal-space">
+  <div class="model-host book-view" data-model="book">
+    <div class="model-window" role="group" aria-label="星海手账立体模型，拖动旋转，点书页随机读一篇" tabindex="0"></div>
+    <div class="model-hint"><span><svg class="i"><use href="#rotate"/></svg>拖动旋转</span><button class="flip-page" aria-label="翻页抽读一篇笔记">翻页抽读</button><button class="enlarge" aria-label="放大查看星海手账"><svg class="i"><use href="#expand"/></svg>放大</button></div>
+  </div>
+  <button type="button" class="notebook" data-random aria-label="翻到一篇随机笔记"><img src={bookArt.src} loading={standalone ? "eager" : "lazy"} alt="一本有立体帆船和星盘的手账" width={bookArt.width} height={bookArt.height} decoding="async"></button>
+</div>

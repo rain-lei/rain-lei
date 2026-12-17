@@ -1,8 +1,5 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {makeIsland} from './island.js';
-import {makeHandheld} from './handheld.js';
-import {makeJournal} from './journal.js';
 import {PI,TAU,sin,cos} from './shapes.js';
 import {framePart,indexParts,makeGuide} from './exhibit.js';
 import {audio,chime,cycle} from './music.js';
@@ -515,41 +512,29 @@ class View{
     if(this.expanded)guide.render(this);
   }
 }
-function mount(selector,create,opts){
-  const host=$(selector);
-  if(new URLSearchParams(location.search).has('still'))return;
-  try{
-    const view=new View(host,create,opts);views.push(view);
-    document.dispatchEvent(new Event('rain:ready'));
-    return view;
-  }catch(error){
-    if(error.message!=='WebGL 2 unavailable')console.error('Model initialization failed',error);
-    host.classList.remove('ready');
+const cameras = {
+  cape: {name:'云上灯塔',az:.32,elev:.332,center:.807,pan:-.17,height:6.55,width:5.69},
+  book: {name:'星海手账',az:-.28,elev:.435,center:-.12,pan:-.018,height:4.55,width:5.83},
+  pocket: {name:'Rain Pocket',az:-.237,elev:.243,center:-.12,pan:-.015,height:3.93,width:6.23},
+};
+
+export function mount(host, create) {
+  const view = new View(host, create, cameras[host.dataset.model]);
+  views.push(view);
+  if (view.type === 'pocket') {
+    // The controls may have been used before this model finished downloading.
+    let slide = Math.max(0, $$('.dots button').findIndex(button => button.getAttribute('aria-pressed') === 'true'));
+    view.parts.show(slide);
+    view.wake();
+    document.addEventListener('rain:project', event => {
+      const last = slide;
+      slide = event.detail.index;
+      view.parts.show(slide);
+      if (!view.pressed && !view.parts.busy()) view.parts.tap((slide - last + 3) % 3 === 1 ? 'right' : 'prev');
+      view.wake();
+    });
   }
-}
-function initialize(){
-  mount('.island-view',makeIsland,{name:'云上灯塔',az:.32,elev:.332,center:.807,pan:-.17,height:6.55,width:5.69});
-  const bookWatcher=new IntersectionObserver(entries=>{
-    if(!entries.some(e=>e.isIntersecting))return;
-    bookWatcher.disconnect();
-    mount('.book-view',makeJournal,{name:'星海手账',az:-.28,elev:.435,center:-.12,pan:-.018,height:4.55,width:5.83});
-  },{rootMargin:'200px'});
-  bookWatcher.observe($('.journal-space'));
-  let pocket=null,slide=Math.max(0,$$('.dots button').findIndex(b=>b.getAttribute('aria-pressed')==='true'));
-  document.addEventListener('rain:project',ev=>{
-    const last=slide;slide=ev.detail.index;
-    if(!pocket)return;
-    pocket.parts.show(slide);
-    if(!pocket.pressed&&!pocket.parts.busy())pocket.parts.tap((slide-last+3)%3===1?'right':'prev');
-    pocket.wake();
-  });
-  const watch=new IntersectionObserver(entries=>{
-    if(!entries.some(e=>e.isIntersecting))return;
-    watch.disconnect();
-    pocket=mount('.handheld-view',makeHandheld,{name:'Rain Pocket',az:-.237,elev:.243,center:-.12,pan:-.015,height:3.93,width:6.23});
-    if(pocket){pocket.parts.show(slide);pocket.wake()}
-  },{rootMargin:'480px'});
-  watch.observe($('.console-space'));
+  document.dispatchEvent(new Event('rain:ready'));
 }
 new MutationObserver(list=>{
   for(const v of views){if(list.some(m=>m.attributeName==='data-light'))v.prepareLight();v.wake()}
@@ -557,4 +542,3 @@ new MutationObserver(list=>{
 document.addEventListener('visibilitychange',()=>views.forEach(v=>v.wake()));
 document.addEventListener('rain:studio',()=>views.forEach(v=>v.wake()));
 for(const d of $$('dialog'))d.addEventListener('close',()=>views.forEach(v=>v.wake()));
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();

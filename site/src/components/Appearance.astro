@@ -1,0 +1,19 @@
+---
+import doro from '../lighthouse/assets/doro.png';
+---
+<link rel="icon" href={doro.src} type="image/png" />
+<meta name="theme-color" content="#15245b" />
+<link rel="license" href="/licenses/lighthouse/serif-OFL.txt" />
+<link rel="license" href="/licenses/lighthouse/signature-OFL.txt" />
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    root.dataset.js = '';
+    try {
+      if (localStorage.getItem('rain-theme') === 'light') root.dataset.light = 'day';
+      if (localStorage.getItem('rain-motion') === 'off') root.dataset.motion = 'off';
+    } catch {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.motion = 'off';
+    if (root.dataset.light === 'day') document.querySelector('meta[name="theme-color"]').content = '#9ec4ef';
+  })();
+</script>
