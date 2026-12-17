@@ -6,6 +6,13 @@ import {chime} from './music.js';
   const $$ = (q, el=document) => [...el.querySelectorAll(q)];
   const root = document.documentElement;
   const posts=JSON.parse($('#post-index').textContent);
+  const loopy=$('.signature-loopy'), looks=$$('img',loopy);
+  let look=0;
+  loopy.disabled=false;
+  loopy.addEventListener('click',()=>{
+    look=(look+1)%looks.length;
+    looks.forEach((image,i)=>image.hidden=i!==look);
+  });
   $('.static-cape').addEventListener('click',chime);
   $('#static-wind').addEventListener('click',chime);
   const plates=$('#plates');
