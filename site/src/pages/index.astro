@@ -1,10 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import { getImage } from 'astro:assets';
-import doro from '../../public/images/github-avatar.png';
-import reading from '../../public/images/loopy/reading.png';
-import headphones from '../../public/images/loopy/programmer.png';
-import snack from '../../public/images/loopy/snack.png';
 import ArticleArtwork from '../components/ArticleArtwork.astro';
 import { coverPresets, resolveCover } from '../lib/covers';
 import { categoryLabels, postSlug, sortPosts } from '../lib/posts';
@@ -12,6 +7,10 @@ import ViewCounter from '../components/ViewCounter.astro';
 import friendLinks from '../../../friend-links.json';
 import '../lighthouse/style.css';
 import '../lighthouse/models.css';
+import doro from '../lighthouse/assets/doro.png';
+import reading from '../lighthouse/assets/reading.webp';
+import headphones from '../lighthouse/assets/headphones.webp';
+import snack from '../lighthouse/assets/snack.webp';
 import skyArt from '../lighthouse/assets/sky.webp';
 import dawnArt from '../lighthouse/assets/dawn.webp';
 import capeArt from '../lighthouse/assets/cape.webp';
@@ -27,11 +26,9 @@ const title = 'rain 的博客 · 云上灯塔';
 const description = 'rain 的博客';
 const canonical = new URL('/', Astro.site || Astro.url);
 const shareImage = new URL(capeArt.src, canonical);
-// Serve one small transparent image per look, shared by the greeting and post list.
-const thumbnail = async (src: ImageMetadata) => (await getImage({ src, width: 320, format: 'webp', quality: 90 })).src;
-const faces = { reading: await thumbnail(reading), headphones: await thumbnail(headphones), snack: await thumbnail(snack) };
-const avatar = (await getImage({ src: doro, width: 128, format: 'png' })).src;
-const loopyLooks = (['reading', 'headphones', 'snack'] as const).map(key => ({ src: faces[key], name: coverPresets[key].name }));
+// Pre-sized copies of the transparent originals in public/images/loopy.
+const faces = { reading, headphones, snack };
+const loopyLooks = (['reading', 'headphones', 'snack'] as const).map(key => ({ ...faces[key], name: coverPresets[key].name }));
 const posts = sortPosts(await getCollection('posts')).map(post => ({
   title: post.data.title,
   cover: resolveCover(post.data.category, post.data.cover),
@@ -71,7 +68,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
   <meta name="theme-color" content="#15245b">
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="icon" href={avatar} type="image/png" />
+  <link rel="icon" href={doro.src} type="image/png" />
   <script is:inline>
     try {
       if(localStorage.getItem('rain-theme')==='light')document.documentElement.dataset.light='day';
@@ -117,7 +114,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
   <header class="mast">
     <div class="bar">
       <a class="brand" aria-label="rain 的博客，返回首页" href="#home">
-        <img class="doro" src={avatar} alt="rain 的 Doro 头像" width="44" height="44" />
+        <img class="doro" src={doro.src} alt="rain 的 Doro 头像" width="44" height="44" />
         <span>rain</span><svg class="i" aria-hidden="true"><use href="#star"/></svg>
       </a>
       <nav class="nav" aria-label="主导航" id="nav">
@@ -141,7 +138,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
             <h1 id="welcome"><span>你好，我是</span> <em>rain<svg viewBox="0 0 360 45" preserveAspectRatio="none" aria-hidden="true"><path d="M3 34C82 8 276 2 345 13S236 28 149 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></em></h1>
             <button type="button" class="signature-loopy" title="切换 Loopy 造型" disabled>
               {loopyLooks.map((look, index) => (
-                <img src={look.src} alt={`${look.name}的 Loopy`} width="320" height="320" hidden={index !== 0} fetchpriority={index ? 'low' : 'auto'} />
+                <img src={look.src} alt={`${look.name}的 Loopy`} width={look.width} height={look.height} hidden={index !== 0} fetchpriority={index ? 'low' : 'auto'} />
               ))}
               <span class="loopy-action">，切换造型</span>
               <svg class="i" aria-hidden="true"><use href="#star"/></svg>
@@ -188,7 +185,7 @@ const postIndex = JSON.stringify(posts.map(({ cover, ...post }) => post)).replac
             {posts.slice(0, 3).map((post, index) => (
               <a class="entry" href={post.url} data-idx={index}>
                 <div><time datetime={post.date}>{post.date.replaceAll('-', '.')}</time><h3>{post.title}</h3></div>
-                {post.cover ? <ArticleArtwork preset={post.cover.preset} src={post.cover.preset ? faces[post.cover.preset] : post.cover.src} /> : <svg class="i" aria-hidden="true"><use href="#arrow" /></svg>}
+                {post.cover ? <ArticleArtwork preset={post.cover.preset} src={post.cover.preset ? faces[post.cover.preset].src : post.cover.src} /> : <svg class="i" aria-hidden="true"><use href="#arrow" /></svg>}
               </a>
             ))}
           </div>
