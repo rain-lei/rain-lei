@@ -11,8 +11,9 @@ export type GithubRepo = {
   archived?: boolean;
 };
 
-export const featuredRepositories=['MarketMirror','ppt_name_replacer'];
+export const featuredRepositories=['mayuan-quiz','MarketMirror','ppt_name_replacer'];
 export const fallbackRepos:GithubRepo[]=[
+  {name:'mayuan-quiz',description:'马原题库',language:'JavaScript',topics:['Python','SQLite'],html_url:'https://github.com/rain-lei/mayuan-quiz'},
   {name:'lingxi',description:'Python 项目',language:'Python',topics:['Python'],html_url:'https://github.com/rain-lei/lingxi'},
   {name:'rain-lei',description:'个人博客源码、文章与 GitHub 资料页',language:'TypeScript',topics:['Astro','Blog'],html_url:'https://github.com/rain-lei/rain-lei'},
   {name:'easyxgame',description:'EasyX 课程作业与原创游戏《萌泡大作战》',language:'C++',topics:['EasyX','Game'],html_url:'https://github.com/rain-lei/easyxgame'},

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {projects} from './projects.js';
 import {group,plate,box,ball,ring,rod,tube,star,mat,batch,lathe,extrude,outline,brassMedal,vec,sin,cos,PI,TAU,palette as p} from './shapes.js';
 const faceShell=mat(0xffedcb,.38,.12),trim=mat(0xa86e34,.32,.61),rearShell=mat(0x254473,.39,.32);
 const shadow=mat(0x091732,.54,.12),buttonBlue=mat(0x253e65,.29,.31),fire=mat(0xf15a42,.265,.15),mustard=mat(0xfab53e,.28,.18);
@@ -9,6 +10,9 @@ const ink=mat(0x293a57,.54,.03);
 const letterPixels={
   R:['11110','10001','10001','11110','10100','10010','10001'],
   A:['01110','10001','10001','11111','10001','10001','10001'],
+  B:['11110','10001','10001','11110','10001','10001','11110'],
+  C:['01111','10000','10000','10000','10000','10000','01111'],
+  D:['11110','10001','10001','10001','10001','10001','11110'],
   I:['11111','00100','00100','00100','00100','00100','11111'],
   N:['10001','11001','11001','10101','10011','10011','10001'],
   Y:['10001','10001','01010','00100','00100','00100','00100'],
@@ -191,6 +195,49 @@ function tassel(root){
   ball(charm,0,-.096,.06,.039,.039,.024,p.ivory,10);
   batch(edge);batch(charm);return charm;
 }
+function quizDisplay(lcd){
+  const quiz=group(lcd,'马原题库');
+  const cover=mat(0x3974f5,.48,.03,.42),paper=mat(0xfff1d3,.56,.02,.54);
+  const line=mat(0x5979a5,.53,.02,.18),green=mat(0x22b886,.46,.04,.4);
+  // The pages, cover and check mark have separate depths on the display glass.
+  const binding=new T.Shape();
+  binding.moveTo(-.61,.616);
+  binding.quadraticCurveTo(-.31,.68,-.025,.54);
+  binding.quadraticCurveTo(.27,.68,.56,.616);
+  binding.lineTo(.56,.008);
+  binding.quadraticCurveTo(.27,.083,-.025,-.058);
+  binding.quadraticCurveTo(-.33,.083,-.61,.008);
+  binding.closePath();
+  extrude(quiz,binding,.012,.007,cover,0,0,.006);
+  for(const side of [-1,1]){
+    const page=new T.Shape();
+    page.moveTo(.029*side,.619);
+    page.quadraticCurveTo(.26*side,.738,.52*side,.687);
+    page.lineTo(.52*side,.097);
+    page.quadraticCurveTo(.26*side,.152,.029*side,.026);
+    page.closePath();
+    extrude(quiz,page,.012,.006,paper,-.025,0,.025);
+    for(let i=0;i<2;i++){
+      const y=.491-i*.129;
+      rod(quiz,[-.025+.144*side,y-.017,.04],[-.025+(.397-i*.055)*side,y+.015,.04],.019,line);
+    }
+  }
+  wheel(quiz,.477,.174,.038,.252,.018,screenFace,.005);
+  wheel(quiz,.477,.174,.057,.215,.015,green,.006);
+  const check=[[.375,.174,.082],[.45,.099,.082],[.593,.253,.082]];
+  for(const [x,y,z] of check)ball(quiz,x,y,z,.028,.028,.019,pearl,10);
+  rod(quiz,check[0],check[1],.028,pearl);
+  rod(quiz,check[1],check[2],.028,pearl);
+  star(quiz,-.873,.404,.015,.113,p.pearl);
+  star(quiz,.799,.595,.015,.076,p.pearl);
+  const key=mat(0x344a70,.56,.03,.26);
+  for(const [i,letter] of [...'ABCD'].entries()){
+    const x=(i-1.5)*.482;
+    plate(quiz,.404,.357,.016,.052,.007,i===1?green:key,x,-.468,.006);
+    pixels(quiz,letter,x,-.468,.022,.031,pearl,0);
+  }
+  return batch(quiz);
+}
 function makeDisplays(root){
   const lcd=group(root,'07 · Project displays',0,.017,.417);
   lcd.userData.action='open';
@@ -229,8 +276,12 @@ function makeDisplays(root){
   wheel(sheet,.539,-.291,.045,.133,.015,fire,.006,24);
   star(sheet,.539,-.291,.072,.088,p.edge,5,.48,.14);
   batch(cert);
-  market.visible=false;cert.visible=false;
-  return [games,market,cert];
+  const displays={quiz:quizDisplay(lcd),game:games,market,award:cert};
+  return projects.map(({screen},i)=>{
+    const display=displays[screen];
+    display.visible=i===0;
+    return display;
+  });
 }
 export function makeHandheld(){
   const model=group(null,'rain · Pocket');

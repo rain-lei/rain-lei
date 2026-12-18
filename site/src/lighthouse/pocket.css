@@ -14,6 +14,11 @@
 .console-space{min-width:0;align-self:center;filter:drop-shadow(0 24px 33px #030f2c44)}
 .handheld{width:100%;position:relative;transform:rotate(-5deg) translateY(4%);container-type:inline-size;touch-action:pan-y pinch-zoom}
 .handheld img{pointer-events:none}
+:root:not([data-js]) .handheld button{display:none}
+@media(max-width:760px){
+  .projects .console-space:has(.handheld-view:not(.ready)){display:grid;align-items:center}
+  :root:not([data-js]) .console-space:has(.handheld-view:not(.ready)){aspect-ratio:1.7}
+}
 .screen,.pad{position:absolute;display:grid;place-items:center}
 .screen{inset:13.5% 21.5% 22.8% 21.5%;overflow:hidden;border-radius:5%;color:#f9eccb;transition:box-shadow .32s ease}
 .screen:is(:hover,:focus-visible){box-shadow:inset 0 0 24px 3px #91bfff35,0 0 6px #e8d4a866}
@@ -30,6 +35,10 @@
 .pad.red,.pad.yellow{width:7.5%;aspect-ratio:1}
 .pad.red{left:87.1%;top:27.2%}.pad.yellow{left:81.1%;top:39.9%}
 .display{width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:1.15cqw}
+.quiz svg{width:68%}
+.answers{display:flex;gap:1.4cqw}
+.answers b{display:grid;place-items:center;font:700 3.6cqw/1 var(--sans);border-radius:1cqw;width:8cqw;height:6.5cqw;background:#344a70;color:#fff6dc}
+.answers b:nth-child(2){background:#319d7f}
 .tile-row{display:flex;gap:1cqw}
 .tile-row b{font:700 4.1cqw/1 var(--sans);width:7.45cqw;aspect-ratio:1;border-radius:.8cqw;display:grid;place-items:center;background:#455371;color:#fff8e7}
 .tile-row b:first-child,.tile-row b:last-child{background:#45957e}.tile-row b:nth-child(3){background:#d99840}

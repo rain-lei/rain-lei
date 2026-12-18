@@ -530,7 +530,9 @@ export function mount(host, create) {
       const last = slide;
       slide = event.detail.index;
       view.parts.show(slide);
-      if (!view.pressed && !view.parts.busy()) view.parts.tap((slide - last + 3) % 3 === 1 ? 'right' : 'prev');
+      const count = view.parts.screens.length;
+      const steps = (slide - last + count) % count;
+      if (steps && !view.pressed && !view.parts.busy()) view.parts.tap(steps <= count / 2 ? 'right' : 'prev');
       view.wake();
     });
   }
