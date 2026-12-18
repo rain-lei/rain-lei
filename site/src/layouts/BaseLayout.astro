@@ -15,7 +15,7 @@ import doro from '../lighthouse/assets/doro.png';
 interface Props {
   title?:string;
   description?:string;
-  active?:'home'|'articles'|'projects'|'about'|'search';
+  active?:'home'|'articles'|'projects'|'friends'|'about'|'search';
   bodyClass?:string;
   noindex?:boolean;
   type?:'website'|'article';
@@ -45,7 +45,7 @@ const canonical=new URL(Astro.url.pathname,Astro.site||Astro.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <Appearance />
-    {(active === 'projects' || bodyClass === 'archive-page') && <link rel="license" href="/licenses/lighthouse/three-MIT.txt" />}
+    {(active === 'projects' || active === 'friends' || bodyClass === 'archive-page') && <link rel="license" href="/licenses/lighthouse/three-MIT.txt" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="generator" content={Astro.generator} />
     {noindex&&<meta name="robots" content="noindex, nofollow" />}

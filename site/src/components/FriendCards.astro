@@ -1,0 +1,199 @@
+---
+import directory from '../../../friend-links.json';
+import hyhy from '../../../uploads/friend-links/hyhy-growth-archive.jpg';
+import doro from '../lighthouse/assets/doro.png';
+import blockchain from '../lighthouse/assets/friends/blockchain.webp';
+import rxcccccc from '../lighthouse/assets/friends/rxcccccc.webp';
+import stamps from '../lighthouse/assets/friends/stamps.webp';
+
+interface Props { preview?: boolean }
+const { preview = false } = Astro.props;
+
+// Cache the existing off-site portraits by source URL. An updated URL in the
+// directory always wins, and adding a new site only requires the JSON entry.
+const portraits = new Map([
+  ['https://github.com/rain-lei.png?size=160', doro.src],
+  ['https://www.rainlei.xyz/uploads/friend-links/hyhy-growth-archive.jpg', hyhy.src],
+  ['https://arisgod1.github.io/BlockChain_Dut/generated/assets/site/recruitment-mark.png', blockchain.src],
+  ['https://blog.rxcccccc.icu/image/avatar.jpg', rxcccccc.src],
+]);
+const friends = directory.links.filter(link => link.enabled)
+  .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, 'zh-CN'))
+  .map(link => {
+    const site = new URL(link.url);
+    const image = new URL(link.avatar || '/favicon.ico', site);
+    const avatar = portraits.get(image.href) ?? (image.origin === Astro.site?.origin
+      ? image.pathname + image.search : image.href);
+    return { ...link, avatar, hostname: site.hostname, initial: Array.from(link.name.trim())[0].toUpperCase() };
+  });
+const cards = preview ? friends.slice(0, 4) : friends;
+---
+<ul class="postcards" role="list" aria-label="友链站点">
+  {cards.map(friend => (
+    <li>
+      <a class="postcard" href={friend.url} target="_blank" rel="noopener noreferrer">
+        <span class="portrait" aria-hidden="true">
+          {friend.initial}
+          <img src={friend.avatar} alt="" width="60" height="60" loading={preview ? 'lazy' : 'eager'}
+               decoding="async" referrerpolicy="no-referrer" />
+        </span>
+        <span class="correspondent">
+          <strong>{friend.name}</strong>
+          {friend.description && <span class="message">{friend.description}</span>}
+        </span>
+        <span class="destination">
+          <span>{friend.hostname}</span>
+          <svg class="i" aria-hidden="true"><use href="#ne" /></svg>
+        </span>
+        <span class="postage" aria-hidden="true">
+          <span class="stamp">
+            <span class="stamp-art">
+              <img src={stamps.src} width={stamps.width} height={stamps.height} alt=""
+                   loading={preview ? 'lazy' : 'eager'} decoding="async" />
+            </span>
+          </span>
+          <svg class="postmark" viewBox="0 0 136 68" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="34" cy="34" r="31.5" />
+            <circle cx="34" cy="34" r="26" stroke-dasharray="1 3.3" stroke-linecap="round" />
+            <path d="M20 44q14 6 28 0M20 25q14-7 28 0M67 22c25 10 34-11 66-1M69 31c25 10 34-11 65-1M68 40c25 10 33-11 64-1M65 49c25 10 33-11 63-1" />
+            <path d="M34 26c1.5 6 2.5 7.5 9 8.5-6.5 1-7.5 3-9 9-1-6-2.5-8-9-9 6.5-1 8-2.5 9-8.5Z" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  for (const avatar of document.querySelectorAll<HTMLImageElement>('.postcard .portrait img')) {
+    const fallback = () => { avatar.hidden = true; };
+    avatar.addEventListener('error', fallback, { once: true });
+    if (avatar.complete && !avatar.naturalWidth) fallback();
+  }
+</script>
+
+<style>
+  .postcards {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(18px,1.9vw,28px);
+    padding:0;
+    margin:0;
+    list-style:none;
+  }
+  .postcards li { min-width:0; container-type:inline-size; }
+  .postcard {
+    --seal:#d7bd85;
+    --paper:linear-gradient(115deg,#243963f0,#1d3056ee 60%,#1a2c50f2);
+    --edge:rgb(200 218 255 / .23);
+    --tilt:7deg;
+    position:relative;
+    isolation:isolate;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) 23%;
+    grid-template-rows:1fr auto;
+    align-items:center;
+    gap:clamp(14px,4cqi,24px) clamp(12px,3.2cqi,20px);
+    padding:clamp(18px,5.7cqi,34px);
+    height:100%;
+    min-height:clamp(148px,32cqi,196px);
+    color:var(--ink);
+    border:1px solid var(--edge);
+    border-radius:15px;
+    background:var(--paper);
+    box-shadow:inset 0 1px #ffffff0a,0 8px 24px #030b221c;
+    transition:transform .38s var(--curve),border-color .3s,box-shadow .35s;
+  }
+  :global([data-light=day]) .postcard {
+    --seal:#526a8c;
+    --paper:linear-gradient(112deg,#fffef7,#fff8eb);
+    --edge:rgb(119 102 80 / .23);
+    box-shadow:inset 0 1px #fff,0 8px 19px #4335230d;
+  }
+  .postcards li:nth-child(even) .postcard { --tilt:-6deg; }
+  .portrait {
+    position:relative;
+    display:grid;
+    place-items:center;
+    align-self:start;
+    width:clamp(44px,11.4cqi,66px);
+    aspect-ratio:1;
+    overflow:hidden;
+    border-radius:50%;
+    font:600 1.4rem/1 var(--serif);
+    color:var(--accent-ink);
+    background:var(--accent);
+    box-shadow:0 0 0 2px #fff9e6,0 4px 12px #09143126;
+  }
+  .portrait img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .correspondent { display:grid; align-content:center; gap:6px; min-width:0; overflow-wrap:anywhere; }
+  .correspondent strong { font-size:clamp(17px,3.8cqi,22px); line-height:1.34; font-weight:600; letter-spacing:.01em; }
+  .message { font-size:clamp(13px,2.9cqi,15px); line-height:1.62; color:var(--body); text-wrap:balance; }
+  .destination {
+    grid-column:1/3;
+    display:flex;
+    align-items:center;
+    align-self:end;
+    gap:8px;
+    width:fit-content;
+    max-width:100%;
+    font-size:13px;
+    line-height:1.35;
+    letter-spacing:.035em;
+    color:var(--sub);
+    overflow-wrap:anywhere;
+    transition:color .25s;
+  }
+  .destination .i { width:15px; height:15px; color:var(--accent); transition:transform .35s var(--curve); }
+  .postage {
+    grid-area:1/3/-1/4;
+    position:relative;
+    align-self:start;
+    width:100%;
+    max-width:114px;
+    justify-self:end;
+    filter:drop-shadow(1px 4px 4px #06123132);
+  }
+  .stamp {
+    display:block;
+    padding:7%;
+    background:#fff8e5;
+    transform:rotate(var(--tilt));
+    transition:transform .5s var(--curve);
+    /* Four rows of perforations, sized relative to the printed artwork. */
+    mask:
+      radial-gradient(circle at 50% 0,transparent 19%,#000 26%) top/8.33334% 8.33334% repeat-x,
+      radial-gradient(circle at 50% 100%,transparent 19%,#000 26%) bottom/8.33334% 8.33334% repeat-x,
+      radial-gradient(circle at 0 50%,transparent 19%,#000 26%) left/8.33334% 8.33334% repeat-y,
+      radial-gradient(circle at 100% 50%,transparent 19%,#000 26%) right/8.33334% 8.33334% repeat-y,
+      linear-gradient(#000 0 0) center/93% 93% no-repeat;
+  }
+  .stamp-art { position:relative; display:block; aspect-ratio:1; overflow:hidden; }
+  .stamp-art img { position:absolute; display:block; top:0; left:0; width:201%; max-width:none; height:201%; }
+  li:nth-child(2n) .stamp-art img { left:-101%; }
+  li:is(:nth-child(4n+3),:nth-child(4n)) .stamp-art img { top:-101%; }
+  .postmark { position:absolute; width:110%; left:-38%; bottom:-10%; transform:rotate(-13deg); color:var(--seal); opacity:.65; }
+  .postcard:is(:hover,:focus-visible) { border-color:color-mix(in srgb,var(--accent) 57%,transparent); }
+  .postcard:is(:hover,:focus-visible) .destination { color:var(--accent); }
+  @media (hover:hover) and (pointer:fine) {
+    :global([data-motion=on]) .postcard:hover { transform:translateY(-4px); box-shadow:0 14px 30px #06133122; }
+    :global([data-motion=on]) .postcard:hover .stamp { transform:translateY(-3px) rotate(0) scale(1.05); }
+    :global([data-motion=on]) .postcard:hover .destination .i { transform:translate(3px,-3px); }
+  }
+  @media (max-width:850px) {
+    .postcards { grid-template-columns:minmax(0,1fr); gap:16px; }
+  }
+  @container (max-width:430px) {
+    .postcard { gap:15px 12px; grid-template-columns:auto minmax(0,1fr) 22%; padding:5.5cqi; min-height:136px; }
+    .correspondent { gap:4px; }
+    .destination { font-size:12px; gap:6px; }
+    .postmark { width:105%; left:-28%; bottom:-20%; }
+  }
+  @container (max-width:335px) {
+    .postcard { gap:12px 10px; padding:16px; }
+    .portrait { width:37px; }
+    .correspondent strong { font-size:15px; }
+    .message { font-size:12px; }
+    .destination { letter-spacing:normal; }
+  }
+</style>

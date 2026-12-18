@@ -81,7 +81,6 @@ import {chime} from './music.js';
     if(e.key==='ArrowUp')(current?.previousElementSibling||query).focus();
     else current?.nextElementSibling?.focus();
   });
-  $('#friendButton').addEventListener('click',()=>present($('#friendList')));
   // The stars drift over the painted sky, independently of the model's camera.
   let seed=7153;
   function rng(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -116,7 +115,8 @@ import {chime} from './music.js';
     }
     ctx.globalAlpha=1;
   }
-  const navLinks=$$('a',nav),anchors=navLinks.map(a=>$(a.getAttribute('href')));
+  // A section can have its own page as well as a place in the home scroll.
+  const navLinks=$$('a[data-section]',nav),anchors=navLinks.map(a=>$(a.dataset.section));
   let offsets=[],start=[0,0],end=[0,0],current=-1,queued=false;
   function center(el){
     const b=el.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2+scrollY];
@@ -144,8 +144,8 @@ import {chime} from './music.js';
     let i=0;
     offsets.forEach((offset,k)=>{if(sy+innerHeight*.36>=offset)i=k;});
     if(sy>0&&sy+innerHeight>=document.documentElement.scrollHeight-4){
-      const onProjects=location.hash==='#projects' && offsets[2]>=sy-4;
-      i=onProjects?2:offsets.length-1;
+      const selected=navLinks.findIndex(link=>link.dataset.section===location.hash);
+      i=selected>=0&&offsets[selected]>=sy-4?selected:offsets.length-1;
     }
     if(current!==i){
       current=i;navLinks.forEach((link,j)=>{if(i===j)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
@@ -203,10 +203,6 @@ import {chime} from './music.js';
   window.addEventListener('pageshow',measure);
   document.addEventListener('rain:ready',measure);
   measure();refreshAnimation();
-  // Links from the existing About page point to /#contact.
-  const showFriends=()=>{if(location.hash==='#contact'&&!$('dialog[open]'))present($('#friendList'))};
-  window.addEventListener('hashchange',showFriends);
-  showFriends();
   document.fonts.ready.then(measure);
   for(const img of $$('main img'))if(!img.complete)img.addEventListener('load',measure,{once:true});
 })();

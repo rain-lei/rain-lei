@@ -1,0 +1,71 @@
+---
+import plane from '../lighthouse/assets/friends/plane.webp';
+---
+<div class="airmail">
+  <svg class="flight-path" viewBox="0 0 400 132" fill="none" aria-hidden="true">
+    <path d="M8 82C75 109 132 113 172 79C210 47 197 13 171 24C142 37 143 94 217 96C282 98 304 51 393 45"
+          stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="5 8" />
+    <use href="#star" x="0" y="73" width="16" height="19" />
+  </svg>
+  <button class="mail-plane" type="button" disabled aria-label="双翼邮机">
+    <img src={plane.src} alt="" width={plane.width} height={plane.height} decoding="async" />
+  </button>
+</div>
+<script>
+  const plane = document.querySelector<HTMLButtonElement>('.mail-plane');
+  if (plane && window.WebGL2RenderingContext && !new URLSearchParams(location.search).has('still')) {
+    const start = () => {
+      if (document.documentElement.dataset.motion !== 'on') return;
+      document.removeEventListener('rain:appearance', start);
+      import('../lighthouse/airmail.js')
+        .then(({ fly }) => fly(plane))
+        .catch(() => { /* The pre-rendered plane remains in place. */ });
+    };
+    document.addEventListener('rain:appearance', start);
+    start();
+  }
+</script>
+<style>
+  .airmail { position:relative; align-self:stretch; min-width:0; }
+  .flight-path { width:54%; position:absolute; left:2%; top:48%; transform:translateY(-45%); color:var(--accent); opacity:.74; }
+  .mail-plane {
+    position:absolute;
+    top:50%;
+    right:4%;
+    width:min(54%,398px);
+    aspect-ratio:1.65;
+    transform:translateY(-50%);
+    border-radius:36%;
+    opacity:1;
+    filter:drop-shadow(1px 12px 10px rgb(8 15 48 / .2));
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mail-plane img,.mail-plane :global(canvas) {
+    display:block;
+    position:absolute;
+    inset:50% 0 auto;
+    transform:translateY(-50%);
+    width:100%;
+    height:auto;
+    aspect-ratio:1;
+    object-fit:contain;
+    pointer-events:none;
+    user-select:none;
+  }
+  .mail-plane:not(.live) :global(canvas),.mail-plane.live img { visibility:hidden; }
+  @media(max-width:1100px) {
+    .mail-plane { width:62%; right:0; }
+    .flight-path { width:49%; }
+  }
+  @media(max-width:760px) {
+    .mail-plane { width:76%; right:-3%; }
+    .flight-path { width:42%; }
+  }
+  @media(max-width:560px) {
+    .mail-plane { width:109%; right:-5%; }
+    .flight-path { width:42%; left:-19%; top:76%; transform:rotate(-22deg); }
+  }
+  @media(max-width:390px) {
+    .flight-path { display:none; }
+  }
+</style>

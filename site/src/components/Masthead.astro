@@ -1,12 +1,13 @@
 ---
 import doro from '../lighthouse/assets/doro.png';
-interface Props { skipTarget?: string; active?: 'home' | 'articles' | 'projects' | 'about' | 'search' }
+interface Props { skipTarget?: string; active?: 'home' | 'articles' | 'projects' | 'friends' | 'about' | 'search' }
 const { active, skipTarget = '#main-content' } = Astro.props;
 const home = active === 'home';
 const navigation = [
   ['home', '/', '#home', '首页'],
   ['articles', '/articles/', '#notes', '文章'],
   ['projects', '/projects/', '#projects', '项目'],
+  ['friends', '/friends/', '#contact', '友链'],
   ['about', '/about/', '#about', '关于'],
 ];
 ---
@@ -44,7 +45,8 @@ const navigation = [
     <slot />
     <nav class="nav" aria-label="主导航" id="nav">
       {navigation.map(([key, href, anchor, label]) => (
-        <a href={home ? anchor : href} aria-current={active === key ? (home ? 'location' : 'page') : undefined}>{label}</a>
+        <a href={home && key !== 'friends' ? anchor : href} data-section={home ? anchor : undefined}
+           aria-current={active === key ? (home ? 'location' : 'page') : undefined}>{label}</a>
       ))}
     </nav>
     <div class="tools">
